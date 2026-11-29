@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MEFTACARD Lang & Studio
  * Description: Correct html lang/dir per post language, hreflang for translated posts, full-HTML Studio landing pages, and a Studio sitemap (/studio-sitemap.xml).
- * Version: 1.9.2
+ * Version: 1.9.3
  * Author: MEFTACARD
  * Requires PHP: 7.4
  */
@@ -360,7 +360,7 @@ add_action('template_redirect', function () {
         $html = strtr($html, [
             '13 Global Corridors · Native USDT Settlement · 98.6% OTP Delivery' => '13 country versions · Pay in USDT (BEP20) · Support on Telegram',
             'AI Subscriptions, Holographic Virtual Cards &amp; Non-VoIP SIMs.' => 'Virtual Cards for AI Subscriptions &amp; Non-VoIP Numbers.',
-            '4532  8910  4421  9088' => '••••  ••••  ••••  9088',
+            '<div class="c-number">4532  8910  4421  9088</div>' => '<div class="c-number">USDT · BEP20 WALLET</div>',
             'LASER ENGRAVED HOLDER' => 'CARD HOLDER',
             'Buy ChatGPT Plus, Claude Pro, Gemini API keys, and crypto-funded Visa cards settled instantly in USDT across 13 localized corridors.' => 'Prepaid virtual Visa cards, funded with USDT, to pay ChatGPT Plus, Claude Pro, Gemini or OpenRouter on your own account. Plus real Non-VoIP numbers for SMS verification.',
             'data-i18n="heroCta1">Buy AI Access Now<' => 'data-i18n="heroCta1">Get a Card for AI<',
