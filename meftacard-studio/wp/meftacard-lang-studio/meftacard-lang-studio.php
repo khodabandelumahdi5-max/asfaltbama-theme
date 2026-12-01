@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MEFTACARD Lang & Studio
  * Description: Correct html lang/dir per post language, hreflang for translated posts, full-HTML Studio landing pages, and a Studio sitemap (/studio-sitemap.xml).
- * Version: 1.9.3
+ * Version: 1.9.4
  * Author: MEFTACARD
  * Requires PHP: 7.4
  */
@@ -362,6 +362,9 @@ add_action('template_redirect', function () {
             'AI Subscriptions, Holographic Virtual Cards &amp; Non-VoIP SIMs.' => 'Virtual Cards for AI Subscriptions &amp; Non-VoIP Numbers.',
             '<div class="c-number">4532  8910  4421  9088</div>' => '<div class="c-number">USDT · BEP20 WALLET</div>',
             'LASER ENGRAVED HOLDER' => 'CARD HOLDER',
+            '<!-- TRUST STRIP -->' => '<section id="studio-section" class="section-block mc-studio"><style>.mc-studio .mc-st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}.mc-studio .mc-st-card{border:1px solid rgba(127,127,127,.25);border-radius:18px;padding:22px}.mc-studio .mc-st-card h3{margin:0 0 6px;font-size:1.15rem}.mc-studio .mc-st-card p{margin:0 0 14px;color:var(--text-secondary)}.mc-studio .mc-st-links{display:flex;flex-wrap:wrap;gap:10px}.mc-studio .mc-st-links a{font-weight:700;color:var(--primary);text-decoration:none}.mc-studio .mc-st-links a:hover{text-decoration:underline}.mc-studio .mc-st-ar{margin-top:18px;color:var(--text-secondary)}.mc-studio .mc-st-ar a{color:var(--primary);font-weight:700}@media(max-width:720px){.mc-studio .mc-st-grid{grid-template-columns:1fr}}</style><div class="eyebrow">MEFTACARD Studio</div><h2>Pay for your website and SEO in USDT</h2><p style="color:var(--text-secondary)">The same USDT you use here also pays for a business website, SEO and AI agents from MEFTACARD Studio, at a fixed price with the scope written before work starts.</p><div class="mc-st-grid"><div class="mc-st-card"><h3>Website design</h3><p>Fast Arabic and English business websites with WhatsApp and call buttons. From $1,250, paid in USDT.</p><div class="mc-st-links"><a href="/studio/website-design/">Website design</a><a href="/ar/studio/website-design/" lang="ar">تصميم مواقع</a></div></div><div class="mc-st-card"><h3>SEO services</h3><p>Arabic and English SEO, Google Business Profile and monthly reports, paid in USDT.</p><div class="mc-st-links"><a href="/studio/seo-services/">SEO services</a><a href="/ar/studio/seo-services/" lang="ar">خدمات سيو</a></div></div></div><p class="mc-st-ar" dir="rtl" lang="ar">ادفع ثمن <a href="/ar/studio/website-design/">تصميم مواقع</a> و<a href="/ar/studio/seo-services/">خدمات سيو</a> بعملة تيثر (USDT) من MEFTACARD Studio، بسعر ثابت ونطاق عمل مكتوب.</p></section>
+
+    <!-- TRUST STRIP -->',
             'Buy ChatGPT Plus, Claude Pro, Gemini API keys, and crypto-funded Visa cards settled instantly in USDT across 13 localized corridors.' => 'Prepaid virtual Visa cards, funded with USDT, to pay ChatGPT Plus, Claude Pro, Gemini or OpenRouter on your own account. Plus real Non-VoIP numbers for SMS verification.',
             'data-i18n="heroCta1">Buy AI Access Now<' => 'data-i18n="heroCta1">Get a Card for AI<',
             'placeholder="Live laser engrave (e.g. MEFTA-01)"' => 'placeholder="Name on card (e.g. MEFTA-01)"',
