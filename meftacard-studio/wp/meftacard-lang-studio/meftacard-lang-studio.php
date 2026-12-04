@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MEFTACARD Lang & Studio
  * Description: Correct html lang/dir per post language, hreflang for translated posts, full-HTML Studio landing pages, and a Studio sitemap (/studio-sitemap.xml).
- * Version: 1.9.4
+ * Version: 1.9.5
  * Author: MEFTACARD
  * Requires PHP: 7.4
  */
@@ -688,3 +688,39 @@ add_action('wp_footer', function () {
     if (!mc_is_studio_article()) return;
     echo "<script>(()=>{if(!matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches)return;document.querySelectorAll('.mc-pk').forEach(el=>{el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.style.setProperty('--tx',((.5-y)*10)+'deg');el.style.setProperty('--ty',((x-.5)*10)+'deg');el.style.setProperty('--tz','8px');el.style.setProperty('--gx',x*100+'%');el.style.setProperty('--gy',y*100+'%')});el.addEventListener('pointerleave',()=>['--tx','--ty','--tz','--gx','--gy'].forEach(v=>el.style.removeProperty(v)))})})();</script>\n";
 }, 50);
+
+/* ---------- v1.9.5: homepage goes to MEFTACARD Studio ----------
+ * The owner wants meftacard.com to open the website-design studio instead of the shop.
+ * Off until an admin sets a target with POST /wp-json/mc/v1/home {"target":"/studio/"}
+ * ("/ar/studio/", "/fa/studio/", or "" to switch it off). Only plain GET/HEAD requests for
+ * "/" are redirected; checkout, payments, REST, AJAX and the Telegram bot are untouched.
+ */
+const MC_HOME_TARGETS = ['/studio/', '/ar/studio/', '/fa/studio/'];
+add_action('template_redirect', function () {
+    $target = get_option('mc_home_target', '');
+    if (!$target || !in_array($target, MC_HOME_TARGETS, true)) return;
+    if (is_admin() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST)) return;
+    $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    if ($method !== 'GET' && $method !== 'HEAD') return;
+    $path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if ($path !== '') return;
+    $q = $_GET;
+    unset($q['market'], $q['utm_source'], $q['utm_medium'], $q['utm_campaign'], $q['utm_content'], $q['utm_term'], $q['fbclid'], $q['gclid']);
+    if (!empty($q)) return;                       // any other query (payments, previews, wc-ajax) keeps the old page
+    wp_redirect(home_url($target), 301, 'MEFTACARD');
+    exit;
+}, -200);
+
+add_action('rest_api_init', function () {
+    register_rest_route('mc/v1', '/home', [
+        ['methods' => 'GET', 'permission_callback' => function () { return current_user_can('manage_options'); },
+         'callback' => function () { return ['target' => get_option('mc_home_target', ''), 'allowed' => MC_HOME_TARGETS]; }],
+        ['methods' => 'POST', 'permission_callback' => function () { return current_user_can('manage_options'); },
+         'callback' => function (WP_REST_Request $r) {
+             $t = (string) $r->get_param('target');
+             if ($t !== '' && !in_array($t, MC_HOME_TARGETS, true)) return new WP_Error('mc_home_bad', 'target must be one of ' . implode(', ', MC_HOME_TARGETS) . ' or empty', ['status' => 400]);
+             update_option('mc_home_target', $t, false);
+             return ['target' => $t];
+         }],
+    ]);
+});
