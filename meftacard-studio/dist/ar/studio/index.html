@@ -213,9 +213,9 @@ html[dir="rtl"] .num{text-align:right}
 header.top{position:sticky;top:0;z-index:40;background:rgba(250,250,248,.86);backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:28px;height:60px}
 .brand{direction:ltr;unicode-bidi:isolate;display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
-.brand-logo{width:34px;height:22px;fill:currentColor;flex:none}
+.brand-logo{width:38px;height:38px;padding:10px 7px;box-sizing:border-box;border-radius:11px;background:linear-gradient(145deg,#1c1d22,#0d0e11);color:#fff;fill:currentColor;flex:none;box-shadow:0 6px 14px -6px rgba(22,23,26,.55),inset 0 1px 0 rgba(255,255,255,.08)}
 .brand span{font-weight:400;color:var(--ink-2)}
-@media(max-width:480px){.brand span{display:none}.brand{gap:7px}.brand-logo{width:28px;height:18px}}
+@media(max-width:480px){.brand span{display:none}.brand{gap:7px}.brand-logo{width:32px;height:32px;padding:8px 6px;border-radius:9px}}
 nav.links{display:flex;gap:26px;margin-inline-start:auto;font-size:14.5px;color:var(--ink-2)}
 nav.links a:hover{color:var(--ink)}
 .lang{display:flex;gap:2px;font-size:14px}
@@ -407,6 +407,58 @@ html[dir="rtl"] .scene{--ry:17deg}
 .feature .shot>.phone{transform:translateZ(60px) rotateY(var(--sy,-7deg)) rotateX(var(--sx,4deg))}html[dir="rtl"] .feature .shot>.phone{--sy:7deg}
 @media (max-width:900px){.hero .wrap.hero-grid{grid-template-columns:1fr;gap:40px}.hero-3d{max-width:520px;width:100%;margin-inline:auto}.chip{font-size:12.5px;padding:8px 11px}.chip.c2{inset-inline-start:0}}
 @media (prefers-reduced-motion:reduce){.chip{animation:none}.scene,.card,.feature .shot>*{transition:none}}
+
+/* ---- Apple / Amazon layer ---- */
+.why{padding-block:clamp(56px,7vw,96px) clamp(24px,3vw,40px)}
+.why .eyebrow{font-size:15px;font-weight:600;color:var(--accent)}
+.why h2{margin-top:10px;max-width:22ch;font-size:clamp(34px,5vw,64px);letter-spacing:-.035em}
+html[lang="ar"] .why h2{letter-spacing:0}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:40px}
+.tile{position:relative;overflow:hidden;border-radius:28px;background:var(--paper);border:1px solid var(--line);padding:32px;min-height:300px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-width:0}
+.tile h3{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.02em;line-height:1.15}
+html[lang="ar"] .tile h3{letter-spacing:0;line-height:1.45}
+.tile p{color:var(--ink-2);font-size:16px;max-width:38ch}
+.tile .k{font-size:14px;font-weight:600;color:var(--ink-3)}
+.tile.dark{background:#0d0e11;border-color:#0d0e11;color:#f5f5f7}
+.tile.dark p,.tile.dark .k{color:#a1a1a6}
+.t-a{grid-column:span 4}.t-b{grid-column:span 2}.t-c{grid-column:span 2}.t-d{grid-column:span 2}.t-e{grid-column:span 2}.t-f{grid-column:span 3}.t-g{grid-column:span 3}
+.bignum{font-size:clamp(72px,10vw,140px);font-weight:700;letter-spacing:-.06em;line-height:.9;direction:ltr;unicode-bidi:isolate}
+.bignum small{font-size:.32em;letter-spacing:-.02em;font-weight:600;margin-inline-start:.15em}
+.grad{background:linear-gradient(120deg,#ff8a3d 0%,#ff4d6d 45%,#7b61ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad2{background:linear-gradient(120deg,#2fd3a2,#1f8fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glyphs{display:flex;align-items:baseline;gap:18px;font-size:clamp(64px,8vw,112px);font-weight:700;line-height:1;direction:ltr}
+.glyphs .ar{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+.glyphs .sep{font-size:.35em;color:var(--ink-3);font-weight:400}
+.tether{display:grid;place-items:center;width:110px;height:110px;border-radius:30px;background:linear-gradient(145deg,#26a17b,#1a7f5e);color:#fff;font-size:64px;font-weight:700;box-shadow:0 20px 40px -18px rgba(26,127,94,.7)}
+.own{display:flex;gap:10px;flex-wrap:wrap}
+.own span{border:1px solid var(--line-2);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;background:var(--sunk)}
+.chat{display:flex;flex-direction:column;gap:10px;max-width:340px}
+.bub{border-radius:20px;padding:11px 15px;font-size:15px;line-height:1.45;max-width:85%}
+.bub.in{background:#262628;color:#f5f5f7;align-self:flex-start;border-end-start-radius:6px}
+.bub.out{background:#25d366;color:#0b2e17;align-self:flex-end;border-end-end-radius:6px;font-weight:500}
+.serp{border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:#fff;box-shadow:0 18px 40px -24px rgba(22,23,26,.35);max-width:420px}
+.serp .u{font-size:12.5px;color:#4d5156;direction:ltr;text-align:start}
+.serp .t{font-size:19px;color:#1a0dab;margin:4px 0 4px;font-weight:500}
+.serp .d{font-size:13.5px;color:#4d5156}
+.serp .map{display:flex;gap:8px;margin-top:12px;font-size:12.5px}
+.serp .map b{background:#e8f0fe;color:#1a56db;border-radius:999px;padding:4px 10px;font-weight:600}
+.promise{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:28px;border:1px solid var(--line);border-radius:22px;background:var(--paper);overflow:hidden}
+.promise div{padding:22px 20px;border-inline-end:1px solid var(--line);min-width:0}
+.promise div:last-child{border-inline-end:0}
+.promise i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--sunk);font-style:normal;font-weight:700;margin-bottom:12px}
+.promise b{display:block;font-size:15.5px;margin-bottom:4px}
+.promise span{font-size:14px;color:var(--ink-2);line-height:1.5}
+.buybar{position:fixed;inset:60px 0 auto 0;z-index:39;background:rgba(250,250,248,.82);backdrop-filter:saturate(1.8) blur(18px);-webkit-backdrop-filter:saturate(1.8) blur(18px);border-bottom:1px solid var(--line);transform:translateY(-110%);transition:transform .35s cubic-bezier(.2,.7,.2,1);visibility:hidden}
+.buybar.on{transform:none;visibility:visible}
+.buybar .wrap{display:flex;align-items:center;gap:16px;height:52px}
+.buybar b{font-size:17px;letter-spacing:-.01em}
+.buybar .from{color:var(--ink-2);font-size:14px;margin-inline-start:auto}
+.buybar .btn{height:34px;padding-inline:16px;font-size:14px}
+.rv-on .rv:not(.in){opacity:0;transform:translateY(28px)}
+.rv{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+@media (max-width:1000px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.t-a,.t-f,.t-g{grid-column:span 2}.t-b,.t-c,.t-d,.t-e{grid-column:span 1}.promise{grid-template-columns:repeat(2,minmax(0,1fr))}.promise div{border-bottom:1px solid var(--line)}.promise div:nth-child(2n){border-inline-end:0}}
+@media (max-width:640px){.bento{grid-template-columns:1fr}.t-a,.t-b,.t-c,.t-d,.t-e,.t-f,.t-g{grid-column:auto}.tile{min-height:0;padding:26px}.promise{grid-template-columns:1fr}.promise div{border-inline-end:0}.buybar{display:none}}
+@media (prefers-reduced-motion:reduce){.rv-on .rv:not(.in){opacity:1;transform:none}.rv,.buybar{transition:none}}
 </style>
 </head>
 <body>
@@ -431,6 +483,10 @@ html[dir="rtl"] .scene{--ry:17deg}
   </div>
 </header>
 
+
+<div class="buybar" id="buybar" aria-hidden="true">
+  <div class="wrap"><b>MEFTACARD Studio</b><span class="from">مواقع من 1,250 دولار · الدفع بـ USDT</span><a class="btn btn-line" href="#packages">قارن</a><a class="btn btn-dark js-tg" href="https://t.me/meftacard" data-tg-msg="general" target="_blank" rel="noopener">ابدأ مشروعك</a></div>
+</div>
 <main id="main">
 
 <section class="hero">
@@ -463,6 +519,59 @@ html[dir="rtl"] .scene{--ry:17deg}
   </div>
 </section>
 
+<!-- WHY: Apple-style tiles -->
+<section class="why" id="why">
+  <div class="wrap">
+    <p class="eyebrow rv">لماذا MEFTACARD Studio</p>
+    <h2 class="rv">كل ما يحتاجه موقع شركتك. ولا شيء زائد.</h2>
+    <div class="bento">
+      <article class="tile dark t-a rv">
+        <p class="k">الباقة المحلية</p>
+        <div class="bignum grad">14<small>يوماً</small></div>
+        <div><h3>من الفكرة إلى موقع منشور.</h3><p>النطاق والسعر وموعد الإطلاق مكتوبة قبل أن نبدأ، فتعرف بالضبط متى يصبح موقعك متاحاً.</p></div>
+      </article>
+      <article class="tile t-b rv">
+        <p class="k">الدفع</p>
+        <div class="tether" aria-hidden="true">₮</div>
+        <div><h3>ادفع بعملة USDT.</h3><p>من أي دولة. النصف عند البدء والنصف عند الإطلاق.</p></div>
+      </article>
+      <article class="tile t-c rv">
+        <p class="k">اللغات</p>
+        <div class="glyphs" aria-hidden="true"><span class="ar">ع</span><span class="sep">+</span><span>A</span></div>
+        <div><h3>عربية حقيقية. إنجليزية حقيقية.</h3><p>تصميم حقيقي من اليمين إلى اليسار، بنصوص يكتبها أشخاص، لا قالب مقلوب.</p></div>
+      </article>
+      <article class="tile t-d rv">
+        <p class="k">الملكية</p>
+        <div class="own"><span>الكود</span><span>الدومين</span><span>الاستضافة</span><span>التحليلات</span></div>
+        <div><h3>ملكك من اليوم الأول.</h3><p>كل الحسابات مسجلة باسمك.</p></div>
+      </article>
+      <article class="tile dark t-e rv">
+        <p class="k">الدعم</p>
+        <div class="bignum grad2">60<small>يوماً</small></div>
+        <div><h3>دعم بعد الإطلاق.</h3><p>في باقة التجارة والتصدير. 30 يوماً في المحلية، وعلى مدار الساعة في المؤسسات.</p></div>
+      </article>
+      <article class="tile dark t-f rv">
+        <p class="k">واتساب أولاً</p>
+        <div class="chat" aria-hidden="true">
+          <div class="bub in">مرحباً، هل توصلون إلى البصرة؟ كم سعر 3 قطع؟</div>
+          <div class="bub out">نعم، التوصيل خلال يومين. أرسل لك قائمة الأسعار الآن.</div>
+        </div>
+        <div><h3>الزوار يتحولون إلى محادثات واتساب.</h3><p>أزرار واتساب واتصال بلمسة واحدة في كل صفحة، ووكيل ذكاء اصطناعي يرد خارج ساعات العمل.</p></div>
+      </article>
+      <article class="tile t-g rv">
+        <p class="k">Google والخرائط</p>
+        <div class="serp" aria-hidden="true">
+          <div class="u">yourcompany.com › ar</div>
+          <div class="t">شركتك: مثال على تصميم موقع، بغداد</div>
+          <div class="d">صفحات سريعة بالعربية والإنجليزية، مبنية للكلمات التي يبحث عنها عملاؤك.</div>
+          <div class="map"><b>الموقع</b><b>الاتجاهات</b><b>اتصال</b></div>
+        </div>
+        <div><h3>مبني لـ Google من اليوم الأول.</h3><p>السيو والبيانات المنظمة وملف Google التجاري جزء من العمل، لا إضافة.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- PACKAGES: directly after the intro -->
 <section id="packages">
   <div class="wrap">
@@ -492,6 +601,14 @@ html[dir="rtl"] .scene{--ry:17deg}
       </article>
     </div>
 
+
+    <div class="promise rv" aria-label="التزاماتنا">
+      <div><i>✓</i><b>سعر ثابت</b><span>السعر المكتوب لا يتغير ضمن النطاق المتفق عليه.</span></div>
+      <div><i>✍</i><b>نطاق مكتوب</b><span>الصفحات والميزات وموعد الإطلاق متفق عليها قبل البدء.</span></div>
+      <div><i>½</i><b>النصف عند الإطلاق</b><span>في الباقتين المحلية والتجارة، تدفع النصف الثاني فقط عندما يصبح الموقع منشوراً.</span></div>
+      <div><i>⌂</i><b>الموقع ملكك</b><span>الكود والدومين والحسابات باسمك.</span></div>
+      <div><i>★</i><b>مراجعة مجانية أولاً</b><span>اطّلع على نصائحنا لموقعك الحالي قبل أن تقرر.</span></div>
+    </div>
     <div class="freeband"><div><b>لست متأكداً من أين تبدأ؟ احصل على مراجعة مجانية لموقعك.</b><p>نراجع موقعك ونرسل لك أهم خمسة إصلاحات خلال 48 ساعة. مجاناً ودون أي التزام.</p></div><a class="btn btn-dark" href="/ar/studio/free-website-review/">أريد مراجعتي المجانية</a></div>
 
     <details class="compare" open="">
@@ -550,7 +667,7 @@ html[dir="rtl"] .scene{--ry:17deg}
     <h2>أعمالنا</h2>
     <p class="sub">موقع حديث لأحد عملائنا، وخمس دراسات تصميم توضّح طريقتنا في قطاعات مختلفة.</p>
 
-    <div class="feature">
+    <div class="feature rv">
       <a class="shot" href="https://asfaltbama.com/" target="_blank" rel="noopener" aria-label="asfaltbama.com">
         <div class="browser"><div class="bar"><i></i><i></i><i></i></div>
           <img src="https://meftacard.com/wp-content/uploads/2026/12/studio-work-asfaltbama-desktop-ar.webp" width="1440" height="900" loading="lazy" alt="موقع آسفالت با ما، الصفحة الرئيسية على الحاسوب">
@@ -801,6 +918,20 @@ form.addEventListener('submit', e => {
   document.querySelectorAll('.card').forEach(c => tilt(c, 9, ['--tx', '--ty', 1]));
   const shot = document.querySelector('.feature .shot');
   if (shot) tilt(shot, 14, ['--sx', '--sy']);
+})();
+
+// Apple-style reveal on scroll and a sticky buy bar after the hero.
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('rv-on');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.rv').forEach(el => io.observe(el));
+  }
+  const bar = document.getElementById('buybar'), hero = document.querySelector('.hero');
+  if (bar && hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => { bar.classList.toggle('on', !e.isIntersecting); bar.setAttribute('aria-hidden', e.isIntersecting ? 'true' : 'false'); }).observe(hero);
+  }
 })();
 </script>
 
