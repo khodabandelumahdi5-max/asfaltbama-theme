@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MEFTACARD Lang & Studio
  * Description: Correct html lang/dir per post language, hreflang for translated posts, full-HTML Studio landing pages, and a Studio sitemap (/studio-sitemap.xml).
- * Version: 1.9.5
+ * Version: 1.9.6
  * Author: MEFTACARD
  * Requires PHP: 7.4
  */
@@ -723,4 +723,105 @@ add_action('rest_api_init', function () {
              return ['target' => $t];
          }],
     ]);
+});
+
+/* ---------- v1.9.6: GEO (AI search) ----------
+ * 1. /llms.txt describes MEFTACARD Studio first (the homepage now opens the Studio) and lists
+ *    the pages AI engines should cite. It replaces the older shop-only file.
+ * 2. IndexNow: Bing (which powers ChatGPT search and Copilot) and Yandex are told about every
+ *    published or updated page at once. Key file is served at /<key>.txt.
+ *    Admins can push URLs now: POST /wp-json/mc/v1/indexnow {"urls":[...]} (empty = all Studio
+ *    pages and articles).
+ */
+function mc_llms_txt() {
+    $b = home_url('/');
+    $l = [];
+    $l[] = '# MEFTACARD Studio';
+    $l[] = '';
+    $l[] = '> MEFTACARD Studio designs fast Arabic and English business websites, runs Arabic and English SEO, maintains websites and builds AI agents for WhatsApp and the web, for companies in Iraq, Oman and the Gulf (also Persian/Dari for Iran and Afghanistan). Fixed prices with the scope written before work starts; the client owns the code, domain and accounts from day one; payment in Tether (USDT) from any country; fully online.';
+    $l[] = '';
+    $l[] = 'Packages: Local $1,250 (Arabic/English site up to 6 pages, Google Business Profile, local SEO, WhatsApp and call buttons, launch in 14 days, 30 days support). Trade & Export $2,250 (product catalog, extra language, export SEO, quote requests, launch in 30 days, 60 days support). Enterprise from $25,000 (platform, mobile app, AI agents, 24/7 support, 12-16 weeks, paid by milestone). Contact: Telegram @meftacard.';
+    $l[] = '';
+    $l[] = '## Studio';
+    $pages = [
+        ['MEFTACARD Studio (English)', 'studio/'], ['MEFTACARD Studio (العربية)', 'ar/studio/'], ['MEFTACARD Studio (فارسی)', 'fa/studio/'],
+        ['Website design', 'studio/website-design/'], ['تصميم مواقع', 'ar/studio/website-design/'], ['طراحی سایت', 'fa/studio/website-design/'],
+        ['SEO services', 'studio/seo-services/'], ['خدمات سيو', 'ar/studio/seo-services/'], ['خدمات سئو', 'fa/studio/seo-services/'],
+        ['Website support and maintenance', 'studio/website-support/'], ['AI agents for WhatsApp and web', 'studio/ai-agents/'], ['App design', 'studio/app-design/'],
+        ['Free website review', 'studio/free-website-review/'], ['مراجعة مجانية للموقع', 'ar/studio/free-website-review/'],
+    ];
+    foreach ($pages as $p) $l[] = '- [' . $p[0] . '](' . $b . $p[1] . ')';
+    $l[] = '';
+    $l[] = '## Countries';
+    foreach (['iraq' => ['Iraq', 'العراق'], 'oman' => ['Oman', 'عُمان'], 'uae' => ['UAE', 'الإمارات'], 'saudi-arabia' => ['Saudi Arabia', 'السعودية'], 'qatar' => ['Qatar', 'قطر'], 'kuwait' => ['Kuwait', 'الكويت'], 'bahrain' => ['Bahrain', 'البحرين'], 'lebanon' => ['Lebanon', 'لبنان']] as $slug => $n) {
+        $l[] = '- [Website design in ' . $n[0] . '](' . $b . 'studio/' . $slug . '/) · [تصميم مواقع في ' . $n[1] . '](' . $b . 'ar/studio/' . $slug . '/)';
+    }
+    $l[] = '- [طراحی سایت در افغانستان](' . $b . 'fa/studio/afghanistan/)';
+    $l[] = '';
+    $l[] = '## Guides';
+    $q = new WP_Query(['post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 80, 'category__in' => MC_ARTICLE_CATS, 'orderby' => 'date', 'order' => 'DESC', 'no_found_rows' => true]);
+    foreach ($q->posts as $post) {
+        $l[] = '- [' . wp_strip_all_tags(get_the_title($post)) . '](' . get_permalink($post) . ')';
+    }
+    $l[] = '';
+    $l[] = '## Also on this domain';
+    $l[] = '- MEFTACARD shop: prepaid virtual cards and Non-VoIP numbers paid in USDT, sold through the Telegram bot and articles such as [paying for AI tools with USDT](' . $b . 'pay-chatgpt-claude-cursor-with-usdt/).';
+    return implode("\n", $l) . "\n";
+}
+
+function mc_indexnow_key() {
+    $k = get_option('mc_indexnow_key');
+    if (!$k) { $k = md5(wp_generate_password(32, false) . home_url()); update_option('mc_indexnow_key', $k, false); }
+    return $k;
+}
+
+add_action('init', function () {
+    $path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if ($path === 'llms.txt') {
+        header('Content-Type: text/plain; charset=utf-8');
+        header('X-Robots-Tag: noindex');
+        echo mc_llms_txt();
+        exit;
+    }
+    if ($path !== '' && preg_match('/^[a-f0-9]{32}\.txt$/', $path) && $path === mc_indexnow_key() . '.txt') {
+        header('Content-Type: text/plain; charset=utf-8');
+        echo mc_indexnow_key();
+        exit;
+    }
+}, 0);
+
+function mc_indexnow_send(array $urls, $blocking = false) {
+    $urls = array_values(array_unique(array_filter($urls)));
+    if (!$urls) return new WP_Error('mc_in_empty', 'no URLs', ['status' => 400]);
+    $host = wp_parse_url(home_url(), PHP_URL_HOST);
+    $key = mc_indexnow_key();
+    $r = wp_remote_post('https://api.indexnow.org/indexnow', [
+        'timeout' => $blocking ? 20 : 3, 'blocking' => $blocking,
+        'headers' => ['Content-Type' => 'application/json; charset=utf-8'],
+        'body' => wp_json_encode(['host' => $host, 'key' => $key, 'keyLocation' => home_url('/' . $key . '.txt'), 'urlList' => array_slice($urls, 0, 10000)]),
+    ]);
+    if (!$blocking) return ['queued' => count($urls)];
+    if (is_wp_error($r)) return $r;
+    return ['status' => wp_remote_retrieve_response_code($r), 'sent' => count($urls), 'body' => substr((string) wp_remote_retrieve_body($r), 0, 300)];
+}
+
+add_action('transition_post_status', function ($new, $old, $post) {
+    if ($new !== 'publish' || !in_array($post->post_type, ['post', 'page'], true)) return;
+    if (wp_is_post_revision($post) || wp_is_post_autosave($post)) return;
+    mc_indexnow_send([get_permalink($post)], false);
+}, 20, 3);
+
+add_action('rest_api_init', function () {
+    register_rest_route('mc/v1', '/indexnow', ['methods' => 'POST', 'permission_callback' => function () { return current_user_can('manage_options'); },
+        'callback' => function (WP_REST_Request $r) {
+            $urls = (array) $r->get_param('urls');
+            if (!$urls) {
+                $urls = [home_url('/')];
+                $pages = get_posts(['post_type' => 'page', 'post_status' => 'publish', 'posts_per_page' => 200, 'meta_key' => 'mc_raw', 'meta_value' => '1']);
+                foreach ($pages as $p) $urls[] = get_permalink($p);
+                $posts = get_posts(['post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 200, 'category__in' => MC_ARTICLE_CATS]);
+                foreach ($posts as $p) $urls[] = get_permalink($p);
+            }
+            return mc_indexnow_send(array_map('esc_url_raw', $urls), true);
+        }]);
 });
