@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MEFTACARD Lang & Studio
  * Description: Correct html lang/dir per post language, hreflang for translated posts, full-HTML Studio landing pages, and a Studio sitemap (/studio-sitemap.xml).
- * Version: 1.9.7
+ * Version: 1.9.8
  * Author: MEFTACARD
  * Requires PHP: 7.4
  */
@@ -176,7 +176,7 @@ add_action('template_redirect', function () {
             $desc = trim(strip_tags(term_description($cat->term_id)));
             $head = '<header class="mc-archive"><h1 class="entry-title">' . esc_html($cat->name) . '</h1>'
                   . ($desc ? '<p class="mc-archive-desc">' . esc_html($desc) . '</p>' : '') . '</header>';
-            $html = preg_replace('#<main>#', '<main>' . $head, $html, 1);
+            $html = preg_replace('#<main>#', mc_rx('<main>' . $head), $html, 1);
         }
         return $html;
     });
@@ -518,6 +518,9 @@ function mc_article_strings($lang) {
     ];
 }
 
+// Escape text used as a preg_replace replacement ($1, \\1 would be read as back-references).
+function mc_rx($s) { return str_replace(['\\', '$'], ['\\\\', '\\$'], $s); }
+
 function mc_is_studio_article() {
     return is_singular('post') && has_category(MC_ARTICLE_CATS, get_queried_object_id());
 }
@@ -574,7 +577,7 @@ function mc_article_transform($html) {
         $li = '';
         foreach ($items as $it) $li .= '<li><a href="#' . esc_attr($it[0]) . '">' . esc_html($it[1]) . '</a></li>';
         $box = '<details class="mc-toc"><summary>' . $e($t['toc']) . ' <span>(' . count($items) . ')</span></summary><ol>' . $li . '</ol></details>';
-        $html = preg_replace('#<h2 id=#', $box . '<h2 id=', $html, 1);
+        $html = preg_replace('#<h2 id=#', mc_rx($box . '<h2 id='), $html, 1);
     }
 
     // 5. package box before the middle H2
@@ -601,7 +604,7 @@ function mc_article_transform($html) {
          . '<a class="mc-btn mc-btn2" href="' . esc_url($tg) . '" target="_blank" rel="noopener">' . $e($t['tg']) . '</a></p></aside>';
     if ($toc) {
         $last = end($toc)[0];
-        $html = preg_replace('#(<p>)?\s*<!--mc-countries-->\s*(</p>)?#', $end, $html, 1, $n);
+        $html = preg_replace('#(<p>)?\s*<!--mc-countries-->\s*(</p>)?#', mc_rx($end), $html, 1, $n);
         if (!$n) $html = str_replace('<h2 id="' . $last . '">', $end . '<h2 id="' . $last . '">', $html);
     }
 
@@ -615,7 +618,7 @@ function mc_article_transform($html) {
         . '<li><a href="' . esc_url($t['review']) . '">' . $e($t['review_t']) . '</a></li><li><a href="https://t.me/meftacardchannel" target="_blank" rel="noopener">t.me/meftacardchannel</a></li></ul></div></div>'
         . '<p class="mc-f-copy"><bdi>MEFTACARD</bdi> © ' . gmdate('Y') . '</p></div></footer>'
         . '<div class="mc-bar"><a href="' . esc_url($t['review']) . '">' . $e($t['bar_review']) . '</a><a class="mc-bar-tg" href="' . esc_url($tg) . '" target="_blank" rel="noopener">' . $e($t['bar_tg']) . '</a></div>';
-    $html = preg_replace('#<footer><div class="wrap"><bdi>MeftaCard</bdi>.*?</footer>#s', $footer, $html, 1);
+    $html = preg_replace('#<footer><div class="wrap"><bdi>MeftaCard</bdi>.*?</footer>#s', mc_rx($footer), $html, 1);
 
     // 8. v1.9.7: Studio brand in the header (key mark on a dark tile), linking to the Studio
     $key = '<svg viewBox="0 4 100 64" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M22 4a22 22 0 1 1 0 44a22 22 0 1 1 0-44zm0 9a13 13 0 1 0 0 26a13 13 0 1 0 0-26z"/><path fill-rule="evenodd" d="M42 21.5H100V68H91V45.5L79 61.5L67 45.5V68H58V30.5H42Z M67 30.5L79 46.5L91 30.5Z"/></svg>';
@@ -633,7 +636,7 @@ function mc_article_transform($html) {
           . '<a class="mc-btn" href="' . esc_url($t['review']) . '">' . $e($t['end_b']) . '</a>'
           . '<a class="mc-side-link" href="' . esc_url($t['hub'] . '#packages') . '">' . $e($t['see']) . '</a></div>';
     $aside = '<aside class="mc-side"><div class="mc-side-in">' . $side_toc . $card . '</div></aside>';
-    $html = preg_replace('#</article>\s*</main>#', '</article>' . $aside . '</main>', $html, 1);
+    $html = preg_replace('#</article>\s*</main>#', mc_rx('</article>' . $aside . '</main>'), $html, 1);
 
     // 10. v1.9.7: related articles with images, before the footer
     $cats = wp_get_post_categories($id);
@@ -659,14 +662,14 @@ function mc_article_transform($html) {
     if (preg_match('#<header class="mc-hero">(.*?)</header>#s', $html, $hm)) {
         $hero = $hm[1];
         // turn the meta line into chips and add a lead paragraph and two buttons
-        $hero = preg_replace('#<p class="mc-meta">(.*?)</p>#s', '<p class="mc-lead">' . esc_html($desc) . '</p><p class="mc-meta">$1</p>'
-              . '<p class="mc-hero-btns"><a class="mc-btn" href="' . esc_url($t['review']) . '">' . $e($t['end_b']) . '</a><a class="mc-btn mc-btn-ghost" href="' . esc_url($tgw) . '" target="_blank" rel="noopener">' . $e($t['tg']) . '</a></p>', $hero, 1);
+        $hero = preg_replace('#<p class="mc-meta">(.*?)</p>#s', mc_rx('<p class="mc-lead">' . esc_html($desc) . '</p>') . '<p class="mc-meta">$1</p>'
+              . mc_rx('<p class="mc-hero-btns"><a class="mc-btn" href="' . esc_url($t['review']) . '">' . $e($t['end_b']) . '</a><a class="mc-btn mc-btn-ghost" href="' . esc_url($tgw) . '" target="_blank" rel="noopener">' . $e($t['tg']) . '</a></p>'), $hero, 1);
         $html = str_replace($hm[0], '', $html);
-        $html = preg_replace('#<main>#', '<main><header class="mc-hero">' . $hero . '</header>', $html, 1);
+        $html = preg_replace('#<main>#', mc_rx('<main><header class="mc-hero">' . $hero . '</header>'), $html, 1);
     }
     if ($desc !== '') {
         $ans = '<div class="mc-answer"><p class="mc-answer-h">' . $e($lang === 'ar' ? 'الإجابة المختصرة' : 'Short answer') . '</p><p>' . esc_html($desc) . '</p></div>';
-        $html = preg_replace('#<article class="mc-art">#', '<article class="mc-art">' . $ans, $html, 1);
+        $html = preg_replace('#<article class="mc-art">#', mc_rx('<article class="mc-art">' . $ans), $html, 1);
     }
     $kw = array_filter(array_map('trim', explode(',', (string) get_post_meta($id, 'rank_math_focus_keyword', true))));
     $tags = '';
@@ -677,7 +680,7 @@ function mc_article_transform($html) {
         if ($adj) $nav .= '<a class="mc-pn" href="' . esc_url(get_permalink($adj)) . '"><span>' . $e($pn[1]) . '</span><b>' . esc_html(get_the_title($adj)) . '</b></a>';
     }
     $tail = ($tags ? '<div class="mc-tags">' . $tags . '</div>' : '') . ($nav ? '<div class="mc-pns">' . $nav . '</div>' : '');
-    if ($tail) $html = preg_replace('#</article>#', $tail . '</article>', $html, 1);
+    if ($tail) $html = preg_replace('#</article>#', mc_rx($tail . '</article>'), $html, 1);
 
     // 11. v1.9.7: reading progress bar
     $html = preg_replace('#<body([^>]*)>#', '<body$1><div class="mc-prog" aria-hidden="true"><i></i></div>', $html, 1);
