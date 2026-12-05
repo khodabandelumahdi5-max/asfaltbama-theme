@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MEFTACARD Lang & Studio
  * Description: Correct html lang/dir per post language, hreflang for translated posts, full-HTML Studio landing pages, and a Studio sitemap (/studio-sitemap.xml).
- * Version: 1.9.6
+ * Version: 1.9.7
  * Author: MEFTACARD
  * Requires PHP: 7.4
  */
@@ -617,6 +617,71 @@ function mc_article_transform($html) {
         . '<div class="mc-bar"><a href="' . esc_url($t['review']) . '">' . $e($t['bar_review']) . '</a><a class="mc-bar-tg" href="' . esc_url($tg) . '" target="_blank" rel="noopener">' . $e($t['bar_tg']) . '</a></div>';
     $html = preg_replace('#<footer><div class="wrap"><bdi>MeftaCard</bdi>.*?</footer>#s', $footer, $html, 1);
 
+    // 8. v1.9.7: Studio brand in the header (key mark on a dark tile), linking to the Studio
+    $key = '<svg viewBox="0 4 100 64" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M22 4a22 22 0 1 1 0 44a22 22 0 1 1 0-44zm0 9a13 13 0 1 0 0 26a13 13 0 1 0 0-26z"/><path fill-rule="evenodd" d="M42 21.5H100V68H91V45.5L79 61.5L67 45.5V68H58V30.5H42Z M67 30.5L79 46.5L91 30.5Z"/></svg>';
+    $html = preg_replace('#<a class="brand"[^>]*>.*?</a>#s', '<a class="brand mc-brand" dir="ltr" href="' . esc_url($t['hub']) . '"><span class="mc-key">' . $key . '</span>MEFTACARD <span class="mc-st">Studio</span></a>', $html, 1);
+
+    // 9. v1.9.7: sticky sidebar (contents + package card) on wide screens
+    $side_toc = '';
+    if (count($items) >= 3) {
+        $li = '';
+        foreach ($items as $it) $li .= '<li><a href="#' . esc_attr($it[0]) . '">' . esc_html($it[1]) . '</a></li>';
+        $side_toc = '<nav class="mc-side-toc" aria-label="' . esc_attr($t['toc']) . '"><p class="mc-side-h">' . $e($t['toc']) . '</p><ol>' . $li . '</ol></nav>';
+    }
+    $card = '<div class="mc-side-card"><p class="mc-side-k">MEFTACARD Studio</p><p class="mc-side-t">' . $e($t['box_t']) . '</p>'
+          . '<p class="mc-side-p">' . $e($lang === 'ar' ? 'مواقع من 1,250 دولار، والدفع بعملة USDT.' : 'Websites from $1,250, paid in USDT.') . '</p>'
+          . '<a class="mc-btn" href="' . esc_url($t['review']) . '">' . $e($t['end_b']) . '</a>'
+          . '<a class="mc-side-link" href="' . esc_url($t['hub'] . '#packages') . '">' . $e($t['see']) . '</a></div>';
+    $aside = '<aside class="mc-side"><div class="mc-side-in">' . $side_toc . $card . '</div></aside>';
+    $html = preg_replace('#</article>\s*</main>#', '</article>' . $aside . '</main>', $html, 1);
+
+    // 10. v1.9.7: related articles with images, before the footer
+    $cats = wp_get_post_categories($id);
+    $rel = get_posts(['post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 3, 'post__not_in' => [$id],
+                      'category__in' => array_values(array_intersect($cats, MC_ARTICLE_CATS)) ?: MC_ARTICLE_CATS, 'orderby' => 'date', 'order' => 'DESC']);
+    if ($rel) {
+        $cards = '';
+        foreach ($rel as $r) {
+            $img = get_the_post_thumbnail_url($r, 'medium_large');
+            $mins_r = max(1, (int) round(count(preg_split('/\s+/u', trim(wp_strip_all_tags($r->post_content)), -1, PREG_SPLIT_NO_EMPTY)) / 200));
+            $cards .= '<a class="mc-rel-card" href="' . esc_url(get_permalink($r)) . '">'
+                    . ($img ? '<img src="' . esc_url($img) . '" alt="" loading="lazy" width="768" height="403">' : '<span class="mc-rel-ph"></span>')
+                    . '<span class="mc-rel-b"><span class="mc-rel-t">' . esc_html(get_the_title($r)) . '</span><span class="mc-rel-m">' . $mins_r . ' ' . $e($t['read']) . '</span></span></a>';
+        }
+        $related = '<section class="mc-rel"><div class="mc-rel-in"><h2>' . $e($lang === 'ar' ? 'مقالات ذات صلة' : 'Related articles') . '</h2><div class="mc-rel-grid">' . $cards . '</div></div></section>';
+        $html = str_replace('<footer class="mc-foot">', $related . '<footer class="mc-foot">', $html);
+    }
+
+    // 12. v1.9.7: dark hero card across both columns, short answer, tags, previous/next
+    $desc = trim((string) get_post_meta($id, 'rank_math_description', true));
+    if ($desc === '') $desc = wp_strip_all_tags(get_the_excerpt($id));
+    $tgw = 'https://t.me/meftacard?text=' . rawurlencode($t['tg_msg']);
+    if (preg_match('#<header class="mc-hero">(.*?)</header>#s', $html, $hm)) {
+        $hero = $hm[1];
+        // turn the meta line into chips and add a lead paragraph and two buttons
+        $hero = preg_replace('#<p class="mc-meta">(.*?)</p>#s', '<p class="mc-lead">' . esc_html($desc) . '</p><p class="mc-meta">$1</p>'
+              . '<p class="mc-hero-btns"><a class="mc-btn" href="' . esc_url($t['review']) . '">' . $e($t['end_b']) . '</a><a class="mc-btn mc-btn-ghost" href="' . esc_url($tgw) . '" target="_blank" rel="noopener">' . $e($t['tg']) . '</a></p>', $hero, 1);
+        $html = str_replace($hm[0], '', $html);
+        $html = preg_replace('#<main>#', '<main><header class="mc-hero">' . $hero . '</header>', $html, 1);
+    }
+    if ($desc !== '') {
+        $ans = '<div class="mc-answer"><p class="mc-answer-h">' . $e($lang === 'ar' ? 'الإجابة المختصرة' : 'Short answer') . '</p><p>' . esc_html($desc) . '</p></div>';
+        $html = preg_replace('#<article class="mc-art">#', '<article class="mc-art">' . $ans, $html, 1);
+    }
+    $kw = array_filter(array_map('trim', explode(',', (string) get_post_meta($id, 'rank_math_focus_keyword', true))));
+    $tags = '';
+    foreach (array_slice($kw, 0, 6) as $k) $tags .= '<span>#' . esc_html(str_replace(' ', '_', $k)) . '</span>';
+    $nav = '';
+    foreach ([[true, $lang === 'ar' ? 'المقال السابق' : 'Previous article'], [false, $lang === 'ar' ? 'المقال التالي' : 'Next article']] as $pn) {
+        $adj = get_adjacent_post(true, '', $pn[0], 'category');
+        if ($adj) $nav .= '<a class="mc-pn" href="' . esc_url(get_permalink($adj)) . '"><span>' . $e($pn[1]) . '</span><b>' . esc_html(get_the_title($adj)) . '</b></a>';
+    }
+    $tail = ($tags ? '<div class="mc-tags">' . $tags . '</div>' : '') . ($nav ? '<div class="mc-pns">' . $nav . '</div>' : '');
+    if ($tail) $html = preg_replace('#</article>#', $tail . '</article>', $html, 1);
+
+    // 11. v1.9.7: reading progress bar
+    $html = preg_replace('#<body([^>]*)>#', '<body$1><div class="mc-prog" aria-hidden="true"><i></i></div>', $html, 1);
+
     return $html;
 }
 
@@ -681,11 +746,37 @@ add_action('wp_head', function () {
     . '.mc-bar{display:flex;position:fixed;inset:auto 0 0 0;z-index:50;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid rgba(0,0,0,.08)}'
     . '.mc-bar a{flex:1;text-align:center;border-radius:980px;padding:11px;font-size:15px;font-weight:600;background:var(--btn);color:#fff}.mc-bar .mc-bar-tg{background:#fff;color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn)}}'
     . '@media (max-width:420px){.mc-hnav .mc-hcta{display:none}.mc-f-grid{grid-template-columns:1fr}}'
+    . '.mc-brand{display:inline-flex!important;align-items:center;gap:10px;font:700 17px/1 Inter,system-ui,sans-serif!important;letter-spacing:-.01em!important;color:#fff}.mc-brand .mc-st{color:#b9c3c7!important;font-weight:400}.mc-key{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#2a2c33,#111215);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 6px 14px -6px rgba(0,0,0,.6)}.mc-key svg{width:24px;height:16px;fill:#fff}'
+    . 'body.single main{overflow-x:clip}'
+    . '.mc-hero{position:relative;padding-top:18px}.mc-hero::before{content:"";position:absolute;z-index:-1;inset:-40px -100vw 0;background:radial-gradient(60% 120% at 20% 0%,#e8f1ff 0%,transparent 60%),radial-gradient(50% 120% at 85% 10%,#fdeee6 0%,transparent 60%),#fbfbfd}'
+    . '.mc-prog{position:fixed;inset:0 0 auto 0;height:3px;z-index:60;pointer-events:none}.mc-prog i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:linear-gradient(90deg,#0071e3,#7b61ff)}[dir=rtl] .mc-prog i{transform-origin:100% 50%}'
+    . '.mc-side{display:none}'
+    . '@media (min-width:1120px){body.single main{display:grid;grid-template-columns:minmax(0,720px) 280px;justify-content:center;column-gap:64px;width:min(1120px,calc(100% - 48px))}.mc-side{display:block}.mc-side-in{position:sticky;top:24px;display:flex;flex-direction:column;gap:18px;padding-top:150px}.mc-art .mc-toc{display:none}}'
+    . '.mc-side-toc{border-inline-start:1px solid var(--ln,#d2d2d7);padding-inline-start:16px}.mc-side-h{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3,#86868b);margin:0 0 10px}.mc-side-toc ol{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.45;max-height:52vh;overflow:auto}.mc-side-toc li{margin:0 0 9px}.mc-side-toc a{color:var(--t2,#6e6e73);text-decoration:none}.mc-side-toc a:hover,.mc-side-toc a.on{color:var(--t1,#1d1d1f)}.mc-side-toc a.on{font-weight:600}'
+    . '.mc-side-card{background:#0d0e11;color:#f5f5f7;border-radius:22px;padding:22px}.mc-side-k{font-size:12px;color:#a1a1a6;margin:0 0 6px}.mc-side-t{font-size:18px;font-weight:700;line-height:1.35;margin:0 0 6px}.mc-side-p{font-size:13.5px;color:#a1a1a6;margin:0 0 16px}.mc-side-card .mc-btn{display:block;text-align:center;font-size:14px;padding:10px 14px}.mc-side-link{display:block;text-align:center;margin-top:10px;font-size:13px;color:#7cc4ff!important}'
+    . '.mc-rel{background:var(--bg2,#f5f5f7);padding:56px 0}.mc-rel-in{width:min(1120px,calc(100% - 40px));margin:0 auto}.mc-rel h2{font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-.02em;margin:0 0 22px;color:#1d1d1f}'
+    . '.mc-rel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.mc-rel-card{display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;color:#1d1d1f;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px -18px rgba(0,0,0,.25);transition:transform .3s,box-shadow .3s}.mc-rel-card:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(0,0,0,.05),0 24px 44px -22px rgba(0,0,0,.35)}'
+    . '.mc-rel-card img,.mc-rel-ph{display:block;width:100%;height:auto!important;aspect-ratio:1200/630;object-fit:cover;background:#e8e8ed}.mc-rel-b{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px}.mc-rel-t{font-weight:700;font-size:16px;line-height:1.45}.mc-rel-m{font-size:13px;color:#86868b}'
+    . '@media (max-width:860px){.mc-rel-grid{grid-template-columns:1fr}}'
+    . '.mc-side-toc{display:block!important}'
+    . '.mc-hero::before{display:none}'
+    . 'body.single main>.mc-hero{grid-column:1/-1;position:relative;overflow:hidden;background:radial-gradient(70% 140% at 100% 0%,rgba(0,113,227,.35),transparent 60%),radial-gradient(60% 120% at 0% 100%,rgba(123,97,255,.28),transparent 60%),#0d0e11;color:#f5f5f7;border-radius:28px;padding:clamp(28px,4vw,48px);margin:8px 0 40px;border-bottom:0}'
+    . 'body.single main>.mc-hero h1.entry-title{color:#fff!important;font-size:clamp(30px,4.6vw,52px)!important;line-height:1.15!important;letter-spacing:-.025em!important;margin:0 0 16px!important;max-width:24ch}[dir=rtl] body.single main>.mc-hero h1.entry-title{line-height:1.5!important;letter-spacing:0!important}'
+    . '.mc-hero .mc-bc,.mc-hero .mc-bc a{color:#a1a1a6!important}.mc-lead{font-size:clamp(16px,1.6vw,19px);line-height:1.75;color:#d2d2d7;max-width:70ch;margin:0 0 20px}'
+    . 'body.single main>.mc-hero .mc-meta{border:0;padding:0;margin:0 0 22px!important;gap:8px;color:#d2d2d7}.mc-hero .mc-meta span{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:13px}'
+    . '.mc-hero-btns{display:flex;flex-wrap:wrap;gap:12px;margin:0!important}.mc-hero .mc-btn{background:#0071e3}.mc-btn-ghost{background:transparent!important;border:1px solid rgba(255,255,255,.35);color:#fff!important}'
+    . '.mc-answer{background:#0d0e11;color:#e8e8ed;border-radius:20px;padding:22px 24px;margin:0 0 2em;line-height:1.85}.mc-answer-h{color:#ffb44c;font-weight:700;font-size:15px;margin:0 0 8px!important}.mc-answer p:last-child{margin:0}'
+    . '.mc-tags{display:flex;flex-wrap:wrap;gap:8px;margin:2.4em 0 1.4em}.mc-tags span{border:1px solid var(--ln,#d2d2d7);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--t2,#6e6e73)}'
+    . '.mc-pns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 2em}.mc-pn{display:flex;flex-direction:column;gap:6px;border:1px solid var(--ln,#d2d2d7);border-radius:18px;padding:16px 18px;color:var(--t1,#1d1d1f)!important;text-decoration:none!important}.mc-pn:hover{border-color:#1d1d1f}.mc-pn span{font-size:13px;color:var(--t3,#86868b)}.mc-pn b{font-size:15.5px;line-height:1.5}'
+    . '@media (min-width:1120px){.mc-side-in{padding-top:0}}'
+    . '@media (max-width:640px){.mc-pns{grid-template-columns:1fr}body.single main>.mc-hero{border-radius:22px;margin-top:0}}'
+    . '@media (prefers-reduced-motion:reduce){.mc-rel-card{transition:none}}'
     . '</style>' . "\n";
 }, 60);
 
 add_action('wp_footer', function () {
     if (!mc_is_studio_article()) return;
+    echo "<script>(()=>{const art=document.querySelector('.mc-art'),bar=document.querySelector('.mc-prog');if(art&&bar){const u=()=>{const r=art.getBoundingClientRect(),h=r.height-innerHeight;bar.style.setProperty('--p',Math.min(1,Math.max(0,-r.top/(h>0?h:1))).toFixed(4))};addEventListener('scroll',u,{passive:true});u()}const links=[...document.querySelectorAll('.mc-side-toc a')];if(links.length&&'IntersectionObserver' in window){const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);a&&a.classList.add('on')}}),{rootMargin:'0px 0px -70% 0px'});map.forEach((a,id)=>{const h=document.getElementById(id);h&&io.observe(h)})}})();</script>\n";
     echo "<script>(()=>{if(!matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches)return;document.querySelectorAll('.mc-pk').forEach(el=>{el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.style.setProperty('--tx',((.5-y)*10)+'deg');el.style.setProperty('--ty',((x-.5)*10)+'deg');el.style.setProperty('--tz','8px');el.style.setProperty('--gx',x*100+'%');el.style.setProperty('--gy',y*100+'%')});el.addEventListener('pointerleave',()=>['--tx','--ty','--tz','--gx','--gy'].forEach(v=>el.style.removeProperty(v)))})})();</script>\n";
 }, 50);
 
