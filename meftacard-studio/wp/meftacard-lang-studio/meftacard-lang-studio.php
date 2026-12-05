@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MEFTACARD Lang & Studio
  * Description: Correct html lang/dir per post language, hreflang for translated posts, full-HTML Studio landing pages, and a Studio sitemap (/studio-sitemap.xml).
- * Version: 1.9.8
+ * Version: 1.9.9
  * Author: MEFTACARD
  * Requires PHP: 7.4
  */
@@ -682,6 +682,13 @@ function mc_article_transform($html) {
     $tail = ($tags ? '<div class="mc-tags">' . $tags . '</div>' : '') . ($nav ? '<div class="mc-pns">' . $nav . '</div>' : '');
     if ($tail) $html = preg_replace('#</article>#', mc_rx($tail . '</article>'), $html, 1);
 
+    // 13. v1.9.9: link the in-article video to its own watch page (Google indexes videos only on watch pages)
+    $slug_now = get_post_field('post_name', $id);
+    $html = preg_replace_callback('#(<figure class="wp-block-video">.*?</figure>)#s', function ($m) use ($lang, $slug_now) {
+        $u = home_url('/video/' . $slug_now . '/');
+        return $m[1] . '<p class="mc-watch"><a href="' . esc_url($u) . '">▶ ' . esc_html($lang === 'ar' ? 'شاهد الفيديو في صفحته الخاصة' : 'Watch this video on its own page') . '</a></p>';
+    }, $html, 1);
+
     // 11. v1.9.7: reading progress bar
     $html = preg_replace('#<body([^>]*)>#', '<body$1><div class="mc-prog" aria-hidden="true"><i></i></div>', $html, 1);
 
@@ -762,6 +769,7 @@ add_action('wp_head', function () {
     . '.mc-rel-card img,.mc-rel-ph{display:block;width:100%;height:auto!important;aspect-ratio:1200/630;object-fit:cover;background:#e8e8ed}.mc-rel-b{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px}.mc-rel-t{font-weight:700;font-size:16px;line-height:1.45}.mc-rel-m{font-size:13px;color:#86868b}'
     . '@media (max-width:860px){.mc-rel-grid{grid-template-columns:1fr}}'
     . '.mc-side-toc{display:block!important}'
+    . '.mc-watch{margin:-1em 0 2em!important;font-size:15px}.mc-watch a{font-weight:600}'
     . '.mc-hero::before{display:none}'
     . 'body.single main>.mc-hero{grid-column:1/-1;position:relative;overflow:hidden;background:radial-gradient(70% 140% at 100% 0%,rgba(0,113,227,.35),transparent 60%),radial-gradient(60% 120% at 0% 100%,rgba(123,97,255,.28),transparent 60%),#0d0e11;color:#f5f5f7;border-radius:28px;padding:clamp(28px,4vw,48px);margin:8px 0 40px;border-bottom:0}'
     . 'body.single main>.mc-hero h1.entry-title{color:#fff!important;font-size:clamp(30px,4.6vw,52px)!important;line-height:1.15!important;letter-spacing:-.025em!important;margin:0 0 16px!important;max-width:24ch}[dir=rtl] body.single main>.mc-hero h1.entry-title{line-height:1.5!important;letter-spacing:0!important}'
@@ -919,3 +927,153 @@ add_action('rest_api_init', function () {
             return mc_indexnow_send(array_map('esc_url_raw', $urls), true);
         }]);
 });
+
+/* ---------- v1.9.9: video watch pages, video sitemap, dated-URL redirects, feed noindex ----------
+ * Search Console reported "Video isn't on a watch page" for every article video: Google indexes a
+ * video only on a page whose main purpose is that video. Each article video now also has its own
+ * page at /video/<article-slug>/ (video first, short description, link to the full article),
+ * an index at /video/, and /video-sitemap.xml lists them for Google.
+ */
+function mc_video_of($post) {
+    $raw = is_object($post) ? $post->post_content : (string) get_post_field('post_content', $post);
+    if (!preg_match('#<script type="application/ld\+json">(\{[^<]*"VideoObject"[^<]*\})</script>#', $raw, $m)) return null;
+    $v = json_decode($m[1], true);
+    if (!$v || empty($v['contentUrl'])) return null;
+    return $v;
+}
+
+function mc_video_posts() {
+    $list = get_transient('mc_video_posts_v1');
+    if (is_array($list)) return $list;
+    $list = [];
+    $q = get_posts(['post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 200, 'category__in' => MC_ARTICLE_CATS, 'orderby' => 'date', 'order' => 'DESC']);
+    foreach ($q as $p) {
+        $v = mc_video_of($p);
+        if ($v) $list[] = ['id' => $p->ID, 'slug' => $p->post_name, 'title' => get_the_title($p), 'lang' => mc_post_lang($p->ID), 'v' => $v, 'url' => get_permalink($p)];
+    }
+    set_transient('mc_video_posts_v1', $list, HOUR_IN_SECONDS);
+    return $list;
+}
+add_action('save_post_post', function () { delete_transient('mc_video_posts_v1'); });
+
+function mc_video_page($item, $all) {
+    $ar = $item['lang'] === 'ar';
+    $v = $item['v'];
+    $self = home_url('/video/' . $item['slug'] . '/');
+    $title = ($ar ? 'فيديو: ' : 'Video: ') . $item['title'];
+    $desc = $v['description'] ?? '';
+    $poster = is_array($v['thumbnailUrl'] ?? null) ? $v['thumbnailUrl'][0] : ($v['thumbnailUrl'] ?? '');
+    $ld = ['@context' => 'https://schema.org', '@graph' => [
+        array_merge($v, ['@type' => 'VideoObject', 'name' => $item['title'], 'url' => $self]),
+        ['@type' => 'BreadcrumbList', 'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'MEFTACARD Studio', 'item' => home_url($ar ? '/ar/studio/' : '/studio/')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $ar ? 'فيديوهات' : 'Videos', 'item' => home_url('/video/')],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $item['title'], 'item' => $self]]]]];
+    $more = '';
+    foreach ($all as $o) {
+        if ($o['slug'] === $item['slug'] || $o['lang'] !== $item['lang']) continue;
+        $th = is_array($o['v']['thumbnailUrl'] ?? null) ? $o['v']['thumbnailUrl'][0] : '';
+        $more .= '<a class="vc" href="' . esc_url(home_url('/video/' . $o['slug'] . '/')) . '"><img src="' . esc_url($th) . '" alt="" loading="lazy" width="640" height="336"><span>' . esc_html($o['title']) . '</span></a>';
+        if (substr_count($more, 'class="vc"') >= 6) break;
+    }
+    $dir = $ar ? 'rtl' : 'ltr';
+    $h = '<!doctype html><html lang="' . ($ar ? 'ar' : 'en') . '" dir="' . $dir . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+       . '<title>' . esc_html(mb_substr($title, 0, 70)) . '</title><meta name="description" content="' . esc_attr($desc) . '">'
+       . '<link rel="canonical" href="' . esc_url($self) . '"><meta name="robots" content="index,follow,max-video-preview:-1,max-image-preview:large">'
+       . '<meta property="og:type" content="video.other"><meta property="og:title" content="' . esc_attr($title) . '"><meta property="og:description" content="' . esc_attr($desc) . '"><meta property="og:image" content="' . esc_url($poster) . '"><meta property="og:video" content="' . esc_url($v['contentUrl']) . '"><meta property="og:url" content="' . esc_url($self) . '">'
+       . (function_exists('get_site_icon_url') && get_site_icon_url() ? '<link rel="icon" href="' . esc_url(get_site_icon_url(32)) . '">' : '')
+       . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">'
+       . '<script type="application/ld+json">' . wp_json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>'
+       . '<style>*{box-sizing:border-box}body{margin:0;background:#000;color:#f5f5f7;font:17px/1.6 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}a{color:inherit;text-decoration:none}'
+       . '.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px max(20px,4vw)}.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;direction:ltr}.brand i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#1c1d22}.brand svg{width:22px;height:15px;fill:#fff}.brand span{color:#a1a1a6;font-weight:400}'
+       . '.top .cta{background:#fff;color:#000;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px}main{max-width:1100px;margin:0 auto;padding:8px max(20px,4vw) 64px}'
+       . 'video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#111;border-radius:22px}.bc{font-size:13px;color:#86868b;margin:22px 0 10px}.bc a:hover{color:#fff}'
+       . 'h1{font-size:clamp(26px,4vw,44px);line-height:1.2;margin:0 0 12px;letter-spacing:-.02em}[dir=rtl] h1{line-height:1.5;letter-spacing:0}p.d{color:#a1a1a6;max-width:70ch;margin:0 0 22px}'
+       . '.btns{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:48px}.btn{border-radius:999px;padding:12px 22px;font-weight:600;background:#0071e3;color:#fff}.btn.g{background:transparent;border:1px solid #424245}'
+       . 'h2{font-size:22px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.vc{display:flex;flex-direction:column;gap:8px}.vc img{width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:14px;background:#1c1d22}.vc span{font-size:14.5px;font-weight:600;line-height:1.45}'
+       . '@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.grid{grid-template-columns:1fr}.top .cta{display:none}}</style></head><body>'
+       . '<header class="top"><a class="brand" href="' . esc_url(home_url($ar ? '/ar/studio/' : '/studio/')) . '"><i><svg viewBox="0 4 100 64" aria-hidden="true"><path fill-rule="evenodd" d="M22 4a22 22 0 1 1 0 44a22 22 0 1 1 0-44zm0 9a13 13 0 1 0 0 26a13 13 0 1 0 0-26z"/><path fill-rule="evenodd" d="M42 21.5H100V68H91V45.5L79 61.5L67 45.5V68H58V30.5H42Z M67 30.5L79 46.5L91 30.5Z"/></svg></i>MEFTACARD <span>Studio</span></a>'
+       . '<a class="cta" href="' . esc_url(home_url($ar ? '/ar/studio/free-website-review/' : '/studio/free-website-review/')) . '">' . ($ar ? 'مراجعة مجانية' : 'Free review') . '</a></header><main>'
+       . '<video controls playsinline preload="metadata" poster="' . esc_url($poster) . '" src="' . esc_url($v['contentUrl']) . '" width="1280" height="720"></video>'
+       . '<nav class="bc"><a href="' . esc_url(home_url($ar ? '/ar/studio/' : '/studio/')) . '">MEFTACARD Studio</a> / <a href="' . esc_url(home_url('/video/')) . '">' . ($ar ? 'فيديوهات' : 'Videos') . '</a></nav>'
+       . '<h1>' . esc_html($item['title']) . '</h1><p class="d">' . esc_html($desc) . '</p>'
+       . '<p class="btns"><a class="btn" href="' . esc_url($item['url']) . '">' . ($ar ? 'اقرأ الدليل الكامل' : 'Read the full guide') . '</a><a class="btn g" href="https://t.me/meftacard" target="_blank" rel="noopener">' . ($ar ? 'تحدث معنا على تيليغرام' : 'Talk to us on Telegram') . '</a></p>'
+       . ($more ? '<h2>' . ($ar ? 'فيديوهات أخرى' : 'More videos') . '</h2><div class="grid">' . $more . '</div>' : '')
+       . '</main></body></html>';
+    return $h;
+}
+
+function mc_video_index($all) {
+    $cards = '';
+    foreach ($all as $o) {
+        $th = is_array($o['v']['thumbnailUrl'] ?? null) ? $o['v']['thumbnailUrl'][0] : '';
+        $cards .= '<a class="vc" href="' . esc_url(home_url('/video/' . $o['slug'] . '/')) . '" lang="' . esc_attr($o['lang']) . '" dir="' . ($o['lang'] === 'ar' ? 'rtl' : 'ltr') . '"><img src="' . esc_url($th) . '" alt="" loading="lazy" width="640" height="336"><span>' . esc_html($o['title']) . '</span></a>';
+    }
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Videos | MEFTACARD Studio</title>'
+         . '<meta name="description" content="Short videos from MEFTACARD Studio on website design, SEO and AI agents for businesses in Iraq, Oman and the Gulf.">'
+         . '<link rel="canonical" href="' . esc_url(home_url('/video/')) . '"><style>body{margin:0;background:#000;color:#f5f5f7;font:16px/1.6 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}a{color:inherit;text-decoration:none}main{max-width:1100px;margin:0 auto;padding:40px max(20px,4vw)}h1{font-size:clamp(28px,4vw,44px);margin:0 0 24px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.vc{display:flex;flex-direction:column;gap:8px}.vc img{width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:14px;background:#1c1d22}.vc span{font-weight:600;font-size:14.5px;line-height:1.45}@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.grid{grid-template-columns:1fr}}</style></head>'
+         . '<body><main><p><a href="' . esc_url(home_url('/studio/')) . '">← MEFTACARD Studio</a></p><h1>Videos</h1><div class="grid">' . $cards . '</div></main></body></html>';
+}
+
+function mc_video_sitemap($all) {
+    $x = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">' . "\n";
+    foreach ($all as $o) {
+        $v = $o['v'];
+        $th = is_array($v['thumbnailUrl'] ?? null) ? $v['thumbnailUrl'][0] : ($v['thumbnailUrl'] ?? '');
+        $dur = 0;
+        if (preg_match('/PT(?:(\d+)M)?(?:(\d+)S)?/', $v['duration'] ?? '', $d)) $dur = (int) ($d[1] ?? 0) * 60 + (int) ($d[2] ?? 0);
+        $x .= '<url><loc>' . esc_url(home_url('/video/' . $o['slug'] . '/')) . '</loc><video:video>'
+            . '<video:thumbnail_loc>' . esc_url($th) . '</video:thumbnail_loc><video:title>' . esc_html($o['title']) . '</video:title>'
+            . '<video:description>' . esc_html($v['description'] ?? $o['title']) . '</video:description><video:content_loc>' . esc_url($v['contentUrl']) . '</video:content_loc>'
+            . ($dur ? '<video:duration>' . $dur . '</video:duration>' : '') . (!empty($v['uploadDate']) ? '<video:publication_date>' . esc_html($v['uploadDate']) . '</video:publication_date>' : '')
+            . '</video:video></url>' . "\n";
+    }
+    return $x . '</urlset>' . "\n";
+}
+
+add_action('init', function () {
+    $path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if ($path === 'video-sitemap.xml') {
+        header('Content-Type: application/xml; charset=utf-8');
+        echo mc_video_sitemap(mc_video_posts());
+        exit;
+    }
+    if ($path === 'video') {
+        status_header(200);
+        header('Content-Type: text/html; charset=utf-8');
+        echo mc_video_index(mc_video_posts());
+        exit;
+    }
+    if (preg_match('#^video/([a-z0-9-]+)$#', $path, $m)) {
+        $all = mc_video_posts();
+        foreach ($all as $it) {
+            if ($it['slug'] === $m[1]) {
+                status_header(200);
+                header('Content-Type: text/html; charset=utf-8');
+                echo mc_video_page($it, $all);
+                exit;
+            }
+        }
+    }
+}, 1);
+
+// Google keeps crawling an old dated URL (/2026/11/21/<slug>/) that now returns 404: send it to the post.
+add_action('template_redirect', function () {
+    if (!is_404()) return;
+    $path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if (preg_match('#^\d{4}/\d{2}/\d{2}/([^/]+)$#', $path, $m)) {
+        $p = get_page_by_path($m[1], OBJECT, 'post');
+        if ($p && $p->post_status === 'publish') { wp_redirect(get_permalink($p), 301, 'MEFTACARD'); exit; }
+    }
+}, 5);
+
+// Feeds are for readers, not for Google's index (they showed up as "Crawled - currently not indexed").
+add_action('template_redirect', function () {
+    if (is_feed()) header('X-Robots-Tag: noindex, follow', true);
+}, 1);
+
+// Tell crawlers about the video sitemap.
+add_filter('robots_txt', function ($out) {
+    if (strpos($out, 'video-sitemap.xml') === false) $out = rtrim($out) . "\nSitemap: " . home_url('/video-sitemap.xml') . "\n";
+    return $out;
+}, 99);
