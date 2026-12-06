@@ -1,0 +1,622 @@
+<?php
+/**
+ * Plugin Name: Asfaltbama SEO Fixes
+ * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
+ * Version: 1.5.2
+ * Author: Asfaltbama
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
+ * Text Domain: asfaltbama-seo-fixes
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/* -------------------------------------------------------------------------
+ * ۱. صفحه‌ی تماس سیاه + هدر چسبان روی فهرست مطالب
+ * فیلد مخفی ضداسپم با left:-9999px در سایت راست‌به‌چپ صفحه را ۱۰ هزار پیکسل پهن می‌کرد.
+ * ---------------------------------------------------------------------- */
+add_action( 'wp_head', function () {
+	echo "<style id=\"abm-seo-fixes\">div[aria-hidden=\"true\"][style*=\"-9999px\"]{left:auto!important;right:0!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important}html{scroll-padding-top:120px}</style>\n";
+}, 99 );
+
+/* -------------------------------------------------------------------------
+ * ۲. هدرهای امنیتی
+ * ---------------------------------------------------------------------- */
+add_action( 'send_headers', function () {
+	if ( headers_sent() ) {
+		return;
+	}
+	header( 'X-Content-Type-Options: nosniff' );
+	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
+	header( 'X-Frame-Options: SAMEORIGIN' );
+	if ( is_ssl() ) {
+		header( 'Strict-Transport-Security: max-age=31536000; includeSubDomains' );
+	}
+} );
+
+/* -------------------------------------------------------------------------
+ * ۳. ریدایرکت ۳۰۱ صفحات ۴۰۴ و برگه‌ی رهاشده
+ * ---------------------------------------------------------------------- */
+add_action( 'template_redirect', function () {
+	$path = isset( $_SERVER['REQUEST_URI'] ) ? wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '';
+	$path = '/' . trim( (string) $path, '/' ) . '/';
+	$map  = array(
+		'/32643-2/'                       => '/articles/',
+		'/bitumen-insulation-supply/'     => '/buy-drum-bitumen/',
+		'/asphalt-cost-per-square-meter/' => '/asphalt-price-factors/',
+		'/tag/gas/'                       => '/articles/',
+	);
+	// آدرس‌هایی که کاراکتر نامرئی (U+2060، U+200B، U+FEFF) دارند ← نسخه‌ی تمیز
+	$raw   = rawurldecode( (string) $path );
+	$clean = str_replace( array( "\u{2060}", "\u{200B}", "\u{FEFF}" ), '', $raw );
+	if ( $clean !== $raw ) {
+		wp_safe_redirect( home_url( implode( '/', array_map( 'rawurlencode', explode( '/', $clean ) ) ) ), 301 );
+		exit;
+	}
+	if ( isset( $map[ $path ] ) ) {
+		wp_safe_redirect( home_url( $map[ $path ] ), 301 );
+		exit;
+	}
+}, 1 );
+
+/* -------------------------------------------------------------------------
+ * ۴. لینک‌سازی داخلی شاخه‌ای: یک پاراگراف لینک‌دار بعد از پاراگراف مشخص
+ * ---------------------------------------------------------------------- */
+function abm_seo_link_insertions() {
+	$u = function ( $p ) {
+		return esc_url( home_url( $p ) );
+	};
+	return array(
+		'washed-sand-price'             => array(
+			array( 'در کنار ماسه، شن‌های درشت‌تر هم در بتن و', 'اگر ماسه را برای کف‌سازی یا زیرسازی محوطه می‌خواهید، می‌توانید <a href="' . $u( '/asphalt-paving/' ) . '">زیرسازی و آسفالت محوطه</a> را با تأمین مصالح، یک‌جا به اکیپ آسفالت با ما بسپارید.' ),
+			array( ' برای هر کسی که بتن، ملات، کف‌سازی یا گچ', 'برای پروژه‌هایی که پیش از بتن‌ریزی نیاز به <a href="' . $u( '/excavation-and-grading/' ) . '">خاکبرداری و گودبرداری</a> دارند، بازدید و برآورد رایگان انجام می‌دهیم.' ),
+		),
+		'cement-type2-price'            => array(
+			array( 'به دلیل نوسانات قیمت، لطفاً پیش از خرید ', 'پیش از بتن‌ریزی پی، <a href="' . $u( '/excavation-and-grading/' ) . '">خاکبرداری و آماده‌سازی زمین</a> را با بیل مکانیکی و کمپرسی خودمان انجام می‌دهیم؛ برای زیرسازی و کف محوطه هم صفحه‌ی <a href="' . $u( '/asphalt-paving/' ) . '">زیرسازی و آسفالت</a> را ببینید.' ),
+		),
+		'demolition-cost-guide'         => array(
+			array( 'در این صفحه قیمت روز انواع تخریب را با ت', 'برای بازدید و برآورد رایگان، صفحه‌ی <a href="' . $u( '/demolition-scrap/' ) . '">تخریب ساختمان و خرید ضایعات آهن</a> را ببینید؛ ارزش آهن‌آلات از هزینه‌ی تخریب کم می‌شود.' ),
+		),
+		'asphalt-isogam-warranty-guide' => array(
+			array( 'در این راهنما ویژگی‌های ضمانت‌نامه‌ی معت', 'آسفالت با ما <a href="' . $u( '/isogam-waterproofing/' ) . '">نصب ایزوگام با ضمانت ۱۰ ساله</a> و تست آب بعد از اجرا انجام می‌دهد و برای <a href="' . $u( '/asphalt-paving/' ) . '">آسفالت کاری در تهران و کرج</a> هم ضمانت‌نامه‌ی کتبی ارائه می‌کند.' ),
+		),
+		'asphalt-contract-checklist'    => array(
+			array( 'در این راهنما، پانزده بخش اصلی قرارداد آ', 'اگر به دنبال <a href="' . $u( '/asphalt-paving/' ) . '">پیمانکار آسفالت در تهران</a> با قرارداد کتبی و ضمانت هستید، بازدید رایگان می‌گیریم.' ),
+		),
+		'isogam-gas-torch'              => array(
+			array( 'نصب ایزوگام با کپسول گاز مایع روش استاند', 'اگر نمی‌خواهید خودتان نصب کنید، اکیپ ما <a href="' . $u( '/isogam-waterproofing/' ) . '">نصب ایزوگام در تهران</a> را با تست آب و ضمانت ۱۰ ساله انجام می‌دهد.' ),
+		),
+		'roof-leak-after-isogam'        => array(
+			array( 'در گودی‌های بزرگ، راه‌حل ماندگار جمع کرد', 'برای عیب‌یابی نشتی و <a href="' . $u( '/isogam-waterproofing/' ) . '">نصب ایزوگام با تست آب</a> و ضمانت ۱۰ ساله، بازدید رایگان می‌گیریم.' ),
+		),
+		'bathroom-bitumen-roofing'      => array(
+			array( 'در این راهنما همه‌ی آنچه درباره‌ی قیرگون', 'اجرای <a href="' . $u( '/isogam-waterproofing/' ) . '">قیرگونی و ایزوگام در تهران</a> با تست آب و ضمانت ۱۰ ساله توسط اکیپ آسفالت با ما.' ),
+		),
+		'bitumen-price'                 => array(
+			array( 'قیرگونی با قیر نامناسب یا مخلوط با مواد ', 'اگر قیر را برای پشت‌بام می‌خواهید، <a href="' . $u( '/isogam-waterproofing/' ) . '">قیرگونی پشت‌بام با ضمانت ۱۰ ساله</a> را با قیر مرغوب و تست آب برایتان اجرا می‌کنیم.' ),
+		),
+		'scrap-iron-selling-guide'      => array(
+			array( ' (که در بازار به آن «قراضه‌ی آهن» یا «آه', 'آسفالت با ما <a href="' . $u( '/demolition-scrap/' ) . '">خرید ضایعات آهن درب محل</a> را با باسکول و بارگیری با بیل مکانیکی انجام می‌دهد.' ),
+		),
+		'construction-debris-removal'   => array(
+			array( ' بخشی از تقریباً هر پروژه‌ی تخریب، بازسا', 'برای <a href="' . $u( '/demolition-scrap/' ) . '">تخریب و حمل نخاله</a> با بیل مکانیکی و کمپرسی خودمان تماس بگیرید.' ),
+		),
+		'curb-installation-guide'       => array(
+			array( 'انجام جدول‌گذاری و آسفالت توسط یک پیمانک', 'آسفالت با ما به‌عنوان <a href="' . $u( '/asphalt-paving/' ) . '">پیمانکار جدول‌گذاری، زیرسازی و آسفالت</a> هر سه مرحله را با یک قرارداد انجام می‌دهد.' ),
+		),
+	);
+}
+
+/**
+ * پاراگراف لینک‌دار را بعد از </p> پاراگرافی که شامل عبارت مشخص است اضافه می‌کند.
+ * اگر عبارت پیدا نشد یا لینک قبلاً در محتوا هست، کاری نمی‌کند.
+ */
+function abm_seo_insert_after_paragraph( $content, $needle, $html ) {
+	$pos = strpos( $content, $needle );
+	if ( false === $pos ) {
+		return $content;
+	}
+	if ( false !== strpos( $content, $html ) ) {
+		return $content;
+	}
+	$end = strpos( $content, '</p>', $pos );
+	if ( false === $end ) {
+		return $content;
+	}
+	$end += 4;
+	$para = "\n<p class=\"abm-silo-link\">" . $html . "</p>\n";
+	return substr( $content, 0, $end ) . $para . substr( $content, $end );
+}
+
+add_filter( 'the_content', function ( $content ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) {
+		return $content;
+	}
+	$post = get_post();
+	if ( ! $post ) {
+		return $content;
+	}
+	$slug = $post->post_name;
+
+	// ۴-الف) لینک‌های جدید
+	$ins = abm_seo_link_insertions();
+	if ( isset( $ins[ $slug ] ) ) {
+		foreach ( $ins[ $slug ] as $row ) {
+			$content = abm_seo_insert_after_paragraph( $content, $row[0], $row[1] );
+		}
+	}
+
+	// ۴-ب) «لکه‌گیری» نباید به صفحه‌ی درزگیری لینک شود
+	$fix = array(
+		'crack-sealing-cost'          => '/asphalt-patching-guide/',
+		'asphalt-crack-sealing-guide' => '/asphalt-patching-guide/',
+		'asphalt-patching-guide'      => '/asphalt-paving/',
+	);
+	if ( isset( $fix[ $slug ] ) ) {
+		$target  = esc_url( home_url( $fix[ $slug ] ) );
+		$content = preg_replace_callback(
+			'#<a\s([^>]*?)href="[^"]*asphalt-joint-sealing/?"([^>]*)>((?:(?!</a>).)*لکه(?:(?!</a>).)*)</a>#us',
+			function ( $m ) use ( $target ) {
+				return '<a ' . $m[1] . 'href="' . $target . '"' . $m[2] . '>' . $m[3] . '</a>';
+			},
+			$content
+		);
+	}
+	return $content;
+}, 20 );
+
+/* -------------------------------------------------------------------------
+ * ۵. عنوان و توضیحات سئوی صفحات خدمت (فقط صفحاتی که قیمت ندارند)
+ * صفحات قیمت دستی در Rank Math تنظیم شوند، چون عدد قیمت باید واقعی باشد.
+ * ---------------------------------------------------------------------- */
+function abm_seo_meta_map() {
+	return array(
+		'__front__'                  => array( 'آسفالت با ما | آسفالت، ایزوگام و خاکبرداری در تهران و کرج', 'پیمانکار آسفالت، ایزوگام و قیرگونی (تست آب + ضمانت ۱۰ ساله)، خاکبرداری، تخریب و اجاره ماشین‌آلات در تهران و کرج. بازدید رایگان. ۰۹۱۹۱۲۹۹۵۵۹' ),
+		'isogam-waterproofing'       => array( 'نصب ایزوگام در تهران و کرج با تست آب | ضمانت ۱۰ ساله', 'اجرای ایزوگام و قیرگونی پشت‌بام، سرویس بهداشتی و استخر با اکیپ خودمان؛ بازدید رایگان، تست آب بعد از اجرا و ضمانت‌نامه‌ی کتبی ۱۰ ساله.' ),
+		'asphalt-paving'             => array( 'آسفالت کاری در تهران و کرج | حیاط، کوچه و پارکینگ با ضمانت', 'اجرای آسفالت حیاط، کوچه، پارکینگ و محوطه با فینیشر و غلتک خودمان؛ زیرسازی، جدول‌گذاری و تراشه. بازدید رایگان و ضمانت کتبی. ۰۹۱۹۱۲۹۹۵۵۹' ),
+		'asphalt-joint-sealing'      => array( 'درزگیری آسفالت با ماستیک گرم در تهران و کرج | ضمانت کتبی', 'درزگیری ترک‌های آسفالت خیابان، حیاط و پارکینگ با ماستیک گرم و قیر پلیمری توسط اکیپ خودمان. بازدید رایگان، ضمانت کتبی. تهران و کرج.' ),
+		'excavation-and-grading'     => array( 'پیمانکار خاکبرداری و گودبرداری تهران و کرج | بازدید رایگان', 'خاکبرداری، گودبرداری و تسطیح با بیل مکانیکی، لودر و کمپرسی خودمان؛ حمل خاک به محل مجاز و قرارداد کتبی. برآورد رایگان. ۰۹۱۹۱۲۹۹۵۵۹' ),
+		'demolition-scrap'           => array( 'تخریب ساختمان و خرید ضایعات آهن در تهران | بازدید رایگان', 'تخریب ساختمان کلنگی، حمل نخاله و خرید نقدی آهن‌آلات درب محل؛ ارزش ضایعات از هزینه‌ی تخریب کم می‌شود. بازدید و برآورد رایگان در تهران.' ),
+		'machinery-rental'           => array( 'اجاره بیل مکانیکی، بابکت و غلتک با اپراتور در تهران و کرج', 'اجاره بیل مکانیکی، بابکت، لودر، گریدر، فینیشر و غلتک با اپراتور باتجربه؛ شیفتی و روزانه، همراه کمپرسی و پیکور. تهران و کرج. ۰۹۱۹۱۲۹۹۵۵۹' ),
+		'curb-installation-guide'    => array( 'پیمانکار جدول‌گذاری، زیرسازی و آسفالت در تهران', 'اجرای جدول‌گذاری، زیرسازی و آسفالت محوطه و خیابان با ماشین‌آلات و اکیپ خودمان و ضمانت کتبی. مراحل، انواع جدول و قیمت. بازدید رایگان.' ),
+		'isogam-installation-steps'  => array( 'مراحل اجرای ایزوگام پشت‌بام؛ ۱۱ گام اصولی + ضمانت ۱۰ ساله', '۱۱ مرحله‌ی اجرای اصولی ایزوگام پشت‌بام از شیب‌بندی تا تست: پرایمر، همپوشانی، فلاشینگ و اشتباهات رایج. اجرا با تست آب و ضمانت کتبی ۱۰ ساله در تهران.' ),
+	);
+}
+
+function abm_seo_current_meta() {
+	$map = abm_seo_meta_map();
+	if ( is_front_page() ) {
+		return $map['__front__'];
+	}
+	if ( is_singular() ) {
+		$obj = get_queried_object();
+		if ( $obj && isset( $obj->post_name ) && isset( $map[ $obj->post_name ] ) ) {
+			return $map[ $obj->post_name ];
+		}
+	}
+	return null;
+}
+
+$abm_title_cb = function ( $title ) {
+	$m = abm_seo_current_meta();
+	return $m ? $m[0] : $title;
+};
+$abm_desc_cb  = function ( $desc ) {
+	$m = abm_seo_current_meta();
+	return $m ? $m[1] : $desc;
+};
+add_filter( 'rank_math/frontend/title', $abm_title_cb, 99 );
+add_filter( 'rank_math/frontend/description', $abm_desc_cb, 99 );
+add_filter( 'rank_math/opengraph/facebook/og_title', $abm_title_cb, 99 );
+add_filter( 'rank_math/opengraph/facebook/og_description', $abm_desc_cb, 99 );
+add_filter( 'rank_math/opengraph/twitter/twitter_title', $abm_title_cb, 99 );
+add_filter( 'rank_math/opengraph/twitter/twitter_description', $abm_desc_cb, 99 );
+
+/* -------------------------------------------------------------------------
+ * ۶. یک‌بار هنگام فعال‌سازی: مقاله‌ی «قیمت تخریب» به دسته‌ی «تخریب ساختمان»
+ * ---------------------------------------------------------------------- */
+register_activation_hook( __FILE__, function () {
+	$post = get_page_by_path( 'demolition-cost-guide', OBJECT, 'post' );
+	if ( ! $post ) {
+		return;
+	}
+	$cat = get_term_by( 'name', 'تخریب ساختمان', 'category' );
+	if ( $cat && ! is_wp_error( $cat ) ) {
+		update_option( 'abm_seo_prev_cats_demolition_cost_guide', wp_get_post_categories( $post->ID ), false );
+		wp_set_post_categories( $post->ID, array( (int) $cat->term_id ), false );
+	}
+} );
+
+register_deactivation_hook( __FILE__, function () {
+	$prev = get_option( 'abm_seo_prev_cats_demolition_cost_guide' );
+	$post = get_page_by_path( 'demolition-cost-guide', OBJECT, 'post' );
+	if ( $post && is_array( $prev ) && $prev ) {
+		wp_set_post_categories( $post->ID, array_map( 'intval', $prev ), false );
+	}
+	delete_option( 'abm_seo_prev_cats_demolition_cost_guide' );
+} );
+
+
+/* -------------------------------------------------------------------------
+ * ۷. پنج پست نمونه‌کار — صفحه‌ی «ابزارها ← Asfaltbama SEO»
+ * با دکمه ساخته می‌شوند (پیش‌نویس)، و اگر خطایی باشد متن دقیق آن نمایش داده می‌شود.
+ * ---------------------------------------------------------------------- */
+function abm_seo_posts_data() {
+	$file = plugin_dir_path( __FILE__ ) . 'assets/posts.json';
+	if ( ! file_exists( $file ) ) {
+		return array();
+	}
+	$items = json_decode( file_get_contents( $file ), true );
+	return is_array( $items ) ? $items : array();
+}
+
+function abm_seo_find_post( $slug ) {
+	$q = get_posts(
+		array(
+			'name'           => $slug,
+			'post_type'      => 'post',
+			'post_status'    => array( 'publish', 'draft', 'pending', 'future', 'private' ),
+			'posts_per_page' => 1,
+			'no_found_rows'  => true,
+		)
+	);
+	return $q ? $q[0] : null;
+}
+
+function abm_seo_find_attachment( $filename ) {
+	global $wpdb;
+	$id = $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value LIKE %s ORDER BY post_id DESC LIMIT 1",
+			'%' . $wpdb->esc_like( $filename )
+		)
+	);
+	return $id ? (int) $id : 0;
+}
+
+function abm_seo_create_posts() {
+	$log = array();
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+
+	foreach ( abm_seo_posts_data() as $it ) {
+		$existing = abm_seo_find_post( $it['slug'] );
+		if ( $existing ) {
+			$log[] = array( 'ok', $it['h1'], 'از قبل وجود دارد (' . $existing->post_status . ')', $existing->ID );
+			continue;
+		}
+
+		// تصویر: اول همان که قبلاً آپلود شده، وگرنه آپلود جدید
+		$att_id = abm_seo_find_attachment( $it['image'] );
+		if ( ! $att_id ) {
+			$src = plugin_dir_path( __FILE__ ) . 'assets/' . $it['image'];
+			$tmp = wp_tempnam( $it['image'] );
+			if ( $tmp && @copy( $src, $tmp ) ) {
+				$r = media_handle_sideload( array( 'name' => $it['image'], 'tmp_name' => $tmp ), 0, $it['alt'] );
+				if ( is_wp_error( $r ) ) {
+					@unlink( $tmp );
+					$log[] = array( 'warn', $it['h1'], 'آپلود تصویر ناموفق: ' . $r->get_error_message(), 0 );
+				} else {
+					$att_id = (int) $r;
+				}
+			}
+		}
+		if ( $att_id ) {
+			update_post_meta( $att_id, '_wp_attachment_image_alt', $it['alt'] );
+		}
+		$img_url = $att_id ? wp_get_attachment_url( $att_id ) : '';
+		$html    = str_replace( '%%IMG_URL%%', esc_url( $img_url ), $it['html'] );
+		if ( ! $img_url ) {
+			$html = preg_replace( '#<figure.*?</figure>#s', '', $html, 1 );
+		}
+
+		$cat  = get_term_by( 'name', $it['category'], 'category' );
+		$cats = ( $cat && ! is_wp_error( $cat ) ) ? array( (int) $cat->term_id ) : array();
+
+		kses_remove_filters();
+		$post_id = wp_insert_post(
+			array(
+				'post_title'    => $it['h1'],
+				'post_name'     => $it['slug'],
+				'post_content'  => "<!-- wp:html -->\n" . $html . "\n<!-- /wp:html -->",
+				'post_excerpt'  => $it['desc'],
+				'post_status'   => 'draft',
+				'post_type'     => 'post',
+				'post_author'   => get_current_user_id(),
+				'post_category' => $cats,
+			),
+			true
+		);
+		kses_init_filters();
+
+		if ( is_wp_error( $post_id ) || ! $post_id ) {
+			$msg = is_wp_error( $post_id ) ? $post_id->get_error_message() : 'شناسه‌ی صفر برگشت';
+			global $wpdb;
+			if ( $wpdb->last_error ) {
+				$msg .= ' | DB: ' . $wpdb->last_error;
+			}
+			// تلاش دوم با محتوای ساده (بدون اسکریپت) — اگر مشکل از کد اسکیما باشد
+			$plain   = preg_replace( '#<script.*?</script>#s', '', $html );
+			$post_id = wp_insert_post(
+				array(
+					'post_title'   => $it['h1'],
+					'post_name'    => $it['slug'],
+					'post_content' => $plain,
+					'post_status'  => 'draft',
+					'post_type'    => 'post',
+					'post_author'  => get_current_user_id(),
+				),
+				true
+			);
+			if ( is_wp_error( $post_id ) || ! $post_id ) {
+				$log[] = array( 'err', $it['h1'], 'ساخت ناموفق: ' . $msg, 0 );
+				continue;
+			}
+			$log[] = array( 'warn', $it['h1'], 'با محتوای ساده ساخته شد (خطای اول: ' . $msg . ')', $post_id );
+		} else {
+			$log[] = array( 'ok', $it['h1'], 'ساخته شد (پیش‌نویس)', $post_id );
+		}
+
+		if ( $att_id ) {
+			set_post_thumbnail( $post_id, $att_id );
+		}
+		if ( $cats ) {
+			wp_set_post_categories( $post_id, $cats, false );
+		}
+		update_post_meta( $post_id, 'rank_math_title', $it['seo_title'] );
+		update_post_meta( $post_id, 'rank_math_description', $it['desc'] );
+		update_post_meta( $post_id, 'rank_math_focus_keyword', $it['focus'] );
+	}
+	update_option( 'abm_seo_last_log', $log, false );
+	return $log;
+}
+
+add_action( 'admin_menu', function () {
+	add_management_page( 'Asfaltbama SEO', 'Asfaltbama SEO', 'manage_options', 'asfaltbama-seo', 'abm_seo_admin_page' );
+} );
+
+function abm_seo_admin_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$log = null;
+	if ( isset( $_POST['abm_create'] ) && check_admin_referer( 'abm_create_posts' ) ) {
+		$log = abm_seo_create_posts();
+	}
+	$icons = array( 'ok' => '✅', 'warn' => '⚠️', 'err' => '❌' );
+	echo '<div class="wrap" dir="rtl"><h1>Asfaltbama SEO</h1>';
+
+	if ( $log ) {
+		echo '<h2>نتیجه</h2><table class="widefat striped"><tbody>';
+		foreach ( $log as $row ) {
+			$link = $row[3] ? ' — <a href="' . esc_url( get_edit_post_link( $row[3] ) ) . '">ویرایش</a>' : '';
+			echo '<tr><td>' . $icons[ $row[0] ] . '</td><td>' . esc_html( $row[1] ) . '</td><td>' . esc_html( $row[2] ) . $link . '</td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+
+	echo '<h2>وضعیت ۵ پست نمونه‌کار</h2><table class="widefat striped"><thead><tr><th>پست</th><th>وضعیت</th></tr></thead><tbody>';
+	foreach ( abm_seo_posts_data() as $it ) {
+		$p = abm_seo_find_post( $it['slug'] );
+		echo '<tr><td>' . esc_html( $it['h1'] ) . '</td><td>' . ( $p ? '✅ ' . esc_html( $p->post_status ) . ' — <a href="' . esc_url( get_edit_post_link( $p->ID ) ) . '">ویرایش</a>' : '❌ وجود ندارد' ) . '</td></tr>';
+	}
+	echo '</tbody></table>';
+
+	echo '<form method="post" style="margin-top:16px">';
+	wp_nonce_field( 'abm_create_posts' );
+	echo '<button class="button button-primary button-hero" name="abm_create" value="1">ساخت پست‌های ناموجود (پیش‌نویس)</button></form>';
+	echo '<p>پست‌ها منتشر نمی‌شوند. قبل از انتشار جاهای [ ... ] را پر یا پاک کنید. اگر خطایی نمایش داده شد، از همین صفحه اسکرین‌شات بفرستید.</p></div>';
+}
+
+add_action( 'admin_notices', function () {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! current_user_can( 'manage_options' ) || ( $screen && 'tools_page_asfaltbama-seo' === $screen->id ) ) {
+		return;
+	}
+	foreach ( abm_seo_posts_data() as $it ) {
+		if ( ! abm_seo_find_post( $it['slug'] ) ) {
+			echo '<div class="notice notice-warning"><p><strong>Asfaltbama SEO:</strong> پست‌های نمونه‌کار هنوز ساخته نشده‌اند. <a href="' . esc_url( admin_url( 'tools.php?page=asfaltbama-seo' ) ) . '">ابزارها ← Asfaltbama SEO</a></p></div>';
+			return;
+		}
+	}
+} );
+
+/* -------------------------------------------------------------------------
+ * ۸. llms.txt برای موتورهای پاسخ هوش مصنوعی (GEO / AEO)
+ * ---------------------------------------------------------------------- */
+add_action( 'init', function () {
+	$path = isset( $_SERVER['REQUEST_URI'] ) ? wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '';
+	if ( '/llms.txt' !== $path ) {
+		return;
+	}
+	$h = home_url();
+	header( 'Content-Type: text/plain; charset=utf-8' );
+	echo "# آسفالت با ما (شرکت افق آپادانا پاسارگاد)\n\n";
+	echo "> پیمانکار آسفالت، ایزوگام و قیرگونی، خاکبرداری و گودبرداری، تخریب ساختمان و خرید ضایعات آهن، و اجاره ماشین‌آلات راه‌سازی با اپراتور در تهران و کرج. ایزوگام و قیرگونی با تست آب و ضمانت‌نامه‌ی کتبی ۱۰ ساله. بازدید و برآورد رایگان. تلفن: 09191299559 و 021-77344068.\n\n";
+	echo "## خدمات\n";
+	echo "- [نصب ایزوگام و قیرگونی در تهران]($h/isogam-waterproofing/): تست آب و ضمانت ۱۰ ساله\n";
+	echo "- [آسفالت کاری در تهران و کرج]($h/asphalt-paving/): حیاط، کوچه، پارکینگ، محوطه، زیرسازی و جدول‌گذاری\n";
+	echo "- [خاکبرداری و گودبرداری]($h/excavation-and-grading/)\n";
+	echo "- [درزگیری آسفالت با ماستیک گرم]($h/asphalt-joint-sealing/)\n";
+	echo "- [تخریب ساختمان و خرید ضایعات آهن]($h/demolition-scrap/)\n";
+	echo "- [اجاره بیل مکانیکی، بابکت، لودر و غلتک با اپراتور]($h/machinery-rental/)\n\n";
+	echo "## قیمت‌ها (به‌روز ماهانه)\n";
+	echo "- [قیمت ایزوگام با نصب]($h/isogam-price-guide/)\n- [قیمت قیرگونی]($h/bitumen-roofing-price/)\n- [قیمت هر تن آسفالت]($h/asphalt-price-per-ton/)\n- [قیمت خاکبرداری]($h/excavation-cost-guide/)\n- [قیمت تخریب ساختمان]($h/demolition-cost-guide/)\n- [قیمت ضایعات آهن]($h/scrap-iron-selling-guide/)\n- [قیمت قیر]($h/bitumen-price/)\n\n";
+	echo "## تماس\n- [تماس و استعلام]($h/contact-us/)\n- [درباره ما]($h/about-us/)\n- [مناطق تحت پوشش]($h/service-areas/)\n";
+	exit;
+}, 0 );
+
+/* -------------------------------------------------------------------------
+ * ۹. کارت‌های مقاله
+ *   الف) «ادامه مطلب» داخل تگ H2 بود ← به <p> تبدیل می‌شود (۶ تیتر اضافه در صفحه‌ی اصلی)
+ *   ب) اسکرول افقی اسلایدر ← overflow-x: clip
+ * ---------------------------------------------------------------------- */
+add_action( 'wp_head', function () {
+	echo "<style id=\"abm-seo-fixes-overflow\">html,body{overflow-x:clip}</style>\n";
+}, 99 );
+
+function abm_seo_price_pages() {
+	return array( 'isogam-price-guide', 'isogam-roll-price', 'isogam-brands-price', 'bitumen-roofing-price', 'bitumen-price', 'buy-drum-bitumen', 'asphalt-price-per-ton', 'asphalt-price-per-cm', 'excavation-cost-guide', 'deep-excavation-price', 'manual-excavation', 'demolition-cost-guide', 'construction-debris-removal', 'scrap-iron-selling-guide', 'washed-sand-price', 'cement-type2-price', 'shoring-price', 'cold-asphalt-bag', 'crack-sealing-cost' );
+}
+
+/* تاریخ قیمت‌ها (افزایشی، چیزی حذف نمی‌شود):
+ * «… ۲۶ مهر ۱۴۰۵» ← «… ۲۶ مهر ۱۴۰۵ · بازبینی ۱۳ آذر ۱۴۰۵» */
+function abm_seo_review_label() {
+	return 'بازبینی ۱۳ آذر ۱۴۰۵';
+}
+
+function abm_seo_is_price_page() {
+	$obj = get_queried_object();
+	return is_singular() && $obj && ! empty( $obj->post_name ) && in_array( $obj->post_name, abm_seo_price_pages(), true );
+}
+
+function abm_seo_update_price_dates( $html ) {
+	if ( ! abm_seo_is_price_page() || false !== strpos( $html, abm_seo_review_label() . '</span>' ) ) {
+		return $html;
+	}
+	$lead = '((?:به[\x{200C} ]?روز(?:[\x{200C} ]?رسانی)?|اعلام[\x{200C} ]?شده\s+در)[^۰-۹0-9<]{0,8}[۰-۹0-9]{1,2}\s+(?:شهریور|مهر|آبان)(?:\s+۱۴۰۵)?)';
+	$pos = stripos( $html, '<body' );
+	if ( false === $pos ) {
+		return $html;
+	}
+	$head = substr( $html, 0, $pos );
+	$body = substr( $html, $pos );
+	$out  = preg_replace( '/' . $lead . '(?!\s*·\s*بازبینی)/u', '$1 · <span class="abm-review-date">' . abm_seo_review_label() . '</span>', $body );
+	return ( null === $out ) ? $html : $head . $out;
+}
+
+/* عنوان و توضیحات صفحات قیمت: متن فعلی Rank Math حفظ می‌شود و «آذر» اضافه می‌شود */
+add_filter( 'rank_math/frontend/title', function ( $t ) {
+	if ( ! abm_seo_is_price_page() || false !== strpos( $t, 'آذر' ) ) {
+		return $t;
+	}
+	// فقط تاریخ قدیمی انتهای عنوان («| به‌روز ۱۶ مهر») برداشته می‌شود؛ بقیه‌ی متن عنوان دست نمی‌خورد
+	$n = preg_replace( '/\s*\|\s*به[\x{200C} ]?روز\s+[۰-۹]{1,2}\s+(?:شهریور|مهر|آبان)\s*$/u', '', $t );
+	$n = ( null === $n ) ? $t : $n;
+	$n = ( false !== strpos( $n, '۱۴۰۵' ) ) ? preg_replace( '/۱۴۰۵/u', 'آذر ۱۴۰۵', $n, 1 ) : $n . ' | آذر ۱۴۰۵';
+	return $n ? $n : $t;
+}, 100 );
+
+$abm_price_desc = function ( $d ) {
+	if ( ! abm_seo_is_price_page() || false !== strpos( $d, 'بازبینی' ) ) {
+		return $d;
+	}
+	$n = preg_replace( '/\(به[\x{200C} ]?روز\s+([۰-۹]{1,2}\s+(?:مهر|آبان))\)/u', '(به‌روز $1، ' . abm_seo_review_label() . ')', $d, 1, $c );
+	if ( ! $c ) {
+		$n = $d . ' (' . abm_seo_review_label() . ')';
+	}
+	return $n ? $n : $d;
+};
+add_filter( 'rank_math/frontend/description', $abm_price_desc, 100 );
+add_filter( 'rank_math/opengraph/facebook/og_description', $abm_price_desc, 100 );
+
+function abm_seo_fix_html( $html ) {
+	$html = abm_seo_update_price_dates( $html );
+	if ( false === strpos( $html, 'مطلب' ) ) {
+		return $html;
+	}
+	$new = preg_replace(
+		'#<h([1-6])(\s[^>]*)?>(\s*<a\s[^>]*>\s*ادامه[\s\x{200C}ی]*مطلب.*?</a>\s*)</h\1>#us',
+		'<p$2>$3</p>',
+		$html
+	);
+	return ( null === $new ) ? $html : $new;
+}
+
+add_action( 'template_redirect', function () {
+	if ( is_admin() || wp_doing_ajax() || is_feed() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	if ( isset( $_GET['elementor-preview'] ) || isset( $_GET['preview'] ) ) {
+		return;
+	}
+	ob_start( 'abm_seo_fix_html' );
+}, 99 );
+
+/* -------------------------------------------------------------------------
+ * ۱۰. تگ اسکیمای صفحه‌ی اصلی (در head؛ قالب صفحه‌ی اصلی wp_footer را اجرا نمی‌کند): آدرس، ساعت کاری و فهرست خدمات
+ * به همان هویت Rank Math (#organization) اضافه می‌شود، نه هویت جدید.
+ * ---------------------------------------------------------------------- */
+function abm_seo_org_schema() {
+	$h   = home_url();
+	$svc = array(
+		array( 'نصب ایزوگام و قیرگونی', '/isogam-waterproofing/', 'نصب ایزوگام و قیرگونی پشت‌بام، سرویس بهداشتی و استخر با تست آب بعد از اجرا و ضمانت‌نامه‌ی کتبی ۱۰ ساله.' ),
+		array( 'آسفالت کاری', '/asphalt-paving/', 'اجرای آسفالت حیاط، کوچه، پارکینگ و محوطه با فینیشر و غلتک، همراه زیرسازی، جدول‌گذاری و تراشه.' ),
+		array( 'خاکبرداری و گودبرداری', '/excavation-and-grading/', 'خاکبرداری، گودبرداری و تسطیح با بیل مکانیکی، لودر و کمپرسی و حمل خاک به محل مجاز.' ),
+		array( 'درزگیری آسفالت با ماستیک گرم', '/asphalt-joint-sealing/', 'درزگیری ترک‌های آسفالت با ماستیک گرم و قیر پلیمری.' ),
+		array( 'تخریب ساختمان و خرید ضایعات آهن', '/demolition-scrap/', 'تخریب ساختمان کلنگی، حمل نخاله و خرید آهن‌آلات تخریب درب محل.' ),
+		array( 'اجاره ماشین‌آلات راه‌سازی با اپراتور', '/machinery-rental/', 'اجاره بیل مکانیکی، بابکت، لودر، گریدر، فینیشر و غلتک با اپراتور، شیفتی و روزانه.' ),
+	);
+	$items = array();
+	foreach ( $svc as $s ) {
+		$items[] = array(
+			'@type'       => 'Offer',
+			'itemOffered' => array(
+				'@type'       => 'Service',
+				'name'        => $s[0],
+				'url'         => $h . $s[1],
+				'description' => $s[2],
+				'areaServed'  => array( array( '@type' => 'City', 'name' => 'تهران' ), array( '@type' => 'City', 'name' => 'کرج' ) ),
+				'provider'    => array( '@id' => $h . '/#organization' ),
+			),
+		);
+	}
+	return array(
+		'@context'                  => 'https://schema.org',
+		'@type'                     => array( 'GeneralContractor', 'Organization' ),
+		'@id'                       => $h . '/#organization',
+		'name'                      => 'آسفالت با ما',
+		'alternateName'             => array( 'شرکت افق آپادانا پاسارگاد', 'Asfaltbama' ),
+		'url'                       => $h . '/',
+		'telephone'                 => array( '+982177344068', '+989191299559' ),
+		'address'                   => array(
+			'@type'           => 'PostalAddress',
+			'streetAddress'   => 'تهرانپارس، وفادار شرقی',
+			'addressLocality' => 'تهران',
+			'addressRegion'   => 'استان تهران',
+			'addressCountry'  => 'IR',
+		),
+		'geo'                       => array( '@type' => 'GeoCoordinates', 'latitude' => 35.7325, 'longitude' => 51.5361 ),
+		'openingHoursSpecification' => array(
+			'@type'     => 'OpeningHoursSpecification',
+			'dayOfWeek' => array( 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday' ),
+			'opens'     => '07:00',
+			'closes'    => '21:00',
+		),
+		'hasOfferCatalog'           => array(
+			'@type'           => 'OfferCatalog',
+			'name'            => 'خدمات آسفالت با ما',
+			'itemListElement' => $items,
+		),
+	);
+}
+
+add_action( 'wp_head', function () {
+	if ( ! is_front_page() ) {
+		return;
+	}
+	echo "\n<script type=\"application/ld+json\" id=\"abm-org-schema\">" . wp_json_encode( abm_seo_org_schema(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . "</script>\n";
+}, 99 );
+
+/* -------------------------------------------------------------------------
+ * ۱۱. یک بار: حذف کاراکتر نامرئی از نامک برچسب‌ها (مثل «⁠زیرسازی-صنعتی⁠»)
+ * ---------------------------------------------------------------------- */
+add_action( 'admin_init', function () {
+	if ( get_option( 'abm_seo_tag_slugs_fixed' ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$terms = get_terms( array( 'taxonomy' => array( 'post_tag', 'category' ), 'hide_empty' => false ) );
+	if ( ! is_wp_error( $terms ) ) {
+		foreach ( $terms as $t ) {
+			$dec   = rawurldecode( $t->slug );
+			$clean = str_replace( array( "\u{2060}", "\u{200B}", "\u{FEFF}" ), '', $dec );
+			if ( $clean !== $dec && '' !== $clean ) {
+				wp_update_term( $t->term_id, $t->taxonomy, array( 'slug' => sanitize_title( $clean ) ) );
+			}
+		}
+	}
+	update_option( 'abm_seo_tag_slugs_fixed', 1, false );
+} );
