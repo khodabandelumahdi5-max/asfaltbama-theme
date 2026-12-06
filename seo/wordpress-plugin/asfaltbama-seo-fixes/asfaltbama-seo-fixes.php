@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 1.5.2
+ * Version: 1.6.0
  * Author: Asfaltbama
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -620,3 +620,29 @@ add_action( 'admin_init', function () {
 	}
 	update_option( 'abm_seo_tag_slugs_fixed', 1, false );
 } );
+
+/* -------------------------------------------------------------------------
+ * ۱۲. مرحله‌ی ۱ مسیر سطر یک — «پاسخ کوتاه» برای جایگاه صفر (Featured Snippet)
+ * فقط برای صفحاتی که پاسخ کوتاه نداشتند. اعداد از جدول قیمت خود صفحه.
+ * ---------------------------------------------------------------------- */
+function abm_seo_short_answers() {
+	return array(
+		'demolition-cost-guide'   => 'قیمت تخریب ساختمان آجری (کلنگی) در آسفالت با ما هر متر مربع زیربنا ۶۰۰ هزار تا ۱٫۰۵ میلیون تومان، اسکلت بتنی ۹۰۰ هزار تا ۱٫۵ میلیون و اسکلت فلزی ۷۸۰ هزار تا ۱٫۳ میلیون تومان است؛ تخریب بتن با پیکور هر متر مکعب ۵۰۰ تا ۷۵۰ هزار تومان (به‌روز ۹ مهر ۱۴۰۵). ارزش آهن‌آلات حاصل از تخریب از این هزینه کم می‌شود و برآورد دقیق پس از بازدید رایگان مشخص می‌شود.',
+		'curb-installation-guide' => 'آسفالت با ما پیمانکار جدول‌گذاری، زیرسازی و آسفالت در تهران و کرج است و هر سه مرحله را با یک قرارداد و با اکیپ و ماشین‌آلات خودش انجام می‌دهد: ۱) نصب جدول روی بتن مگر با بتن پشت‌بند و تراز با شیب آسفالت، ۲) زیرسازی و کوبیدن بستر، ۳) پخش آسفالت با فینیشر و کوبش با غلتک. بازدید و برآورد رایگان: ۰۹۱۹۱۲۹۹۵۵۹.',
+	);
+}
+
+add_filter( 'the_content', function ( $content ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) {
+		return $content;
+	}
+	$post = get_post();
+	$map  = abm_seo_short_answers();
+	if ( ! $post || ! isset( $map[ $post->post_name ] ) || false !== strpos( $content, 'abm-short-answer' ) || false !== strpos( $content, 'پاسخ کوتاه' ) ) {
+		return $content;
+	}
+	$box = '<div class="abm-short-answer" style="background:#0f172a;color:#e2e8f0;border-radius:16px;padding:18px 22px;margin:0 0 24px;line-height:2">'
+		. '<p style="margin:0;color:#f7941d;font-weight:800;font-size:18px">پاسخ کوتاه</p>'
+		. '<p style="margin:6px 0 0">' . esc_html( $map[ $post->post_name ] ) . '</p></div>';
+	return $box . "\n" . $content;
+}, 5 );
