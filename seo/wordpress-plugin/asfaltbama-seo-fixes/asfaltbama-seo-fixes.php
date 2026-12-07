@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 1.6.0
+ * Version: 1.7.0
  * Author: Asfaltbama
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -646,3 +646,92 @@ add_filter( 'the_content', function ( $content ) {
 		. '<p style="margin:6px 0 0">' . esc_html( $map[ $post->post_name ] ) . '</p></div>';
 	return $box . "\n" . $content;
 }, 5 );
+
+/* -------------------------------------------------------------------------
+ * ۱۳. ویدیوهای پروژه + اسکیمای VideoObject
+ * وقتی فایل ویدیو (و کاورش) با همین نام در کتابخانه‌ی رسانه آپلود شود،
+ * خودکار در صفحات مربوط، قبل از اولین تیتر H2، نمایش داده می‌شود.
+ * ---------------------------------------------------------------------- */
+function abm_seo_videos() {
+	return array(
+		'jodasazi-milgerd-zayeat-ahan-takhrib-asfaltbama.mp4' => array( 'جداسازی میلگرد و ضایعات آهن از نخاله‌ی تخریب', 'اکیپ آسفالت با ما میلگردها و آهن‌آلات را از نخاله‌ی بتنی تخریب جدا می‌کند تا ضایعات آهن تفکیک‌شده با باسکول توزین و درب محل خریداری شود؛ بیل مکانیکی هیوندای 220LC-9S در کارگاه تخریب در تهران.', 'PT27S' ),
+		'takhrib-bargiri-nakhale-bil-mechaniki-asfaltbama.mp4' => array( 'بارگیری ضایعات آهن و نخاله‌ی تخریب با بیل مکانیکی', 'بارگیری میلگرد و آهن‌آلات تخریب با بیل مکانیکی هیوندای در کامیون کمپرسی برای توزین و خرید ضایعات و حمل نخاله به محل تخلیه‌ی مجاز؛ پروژه‌ی آسفالت با ما در تهران.', 'PT1M20S' ),
+		'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4' => array( 'تخریب کف‌سازی و محوطه با بیل مکانیکی در تهران', 'نخاله‌ی بتنی حاصل از تخریب کف‌سازی یک محوطه‌ی بزرگ در تهران توسط اکیپ آسفالت با ما، پیش از جداسازی آهن‌آلات و حمل نخاله.', 'PT17S' ),
+		'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' => array( 'درزگیری ترک آسفالت بزرگراه با ماستیک گرم', 'اجرای درزگیری ترک‌های آسفالت بزرگراه با دستگاه ماستیک گرم (قیر پلیمری) توسط اکیپ آسفالت با ما: تمیزکاری ترک با دمنده و تزریق ماستیک گرم.', 'PT26S' ),
+	);
+}
+
+function abm_seo_video_map() {
+	return array(
+		'kharid-zayeat-ahan-tehran'    => array( 'jodasazi-milgerd-zayeat-ahan-takhrib-asfaltbama.mp4', 'takhrib-bargiri-nakhale-bil-mechaniki-asfaltbama.mp4' ),
+		'scrap-iron-selling-guide'     => array( 'jodasazi-milgerd-zayeat-ahan-takhrib-asfaltbama.mp4' ),
+		'iron-types-scrap'             => array( 'jodasazi-milgerd-zayeat-ahan-takhrib-asfaltbama.mp4' ),
+		'construction-debris-removal'  => array( 'takhrib-bargiri-nakhale-bil-mechaniki-asfaltbama.mp4' ),
+		'haml-nakhale-sakhtemani-tehran' => array( 'takhrib-bargiri-nakhale-bil-mechaniki-asfaltbama.mp4' ),
+		'demolition-cost-guide'        => array( 'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4' ),
+		'demolition-and-excavation'    => array( 'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4', 'jodasazi-milgerd-zayeat-ahan-takhrib-asfaltbama.mp4' ),
+		'takhrib-mohavate-bil-mechaniki' => array( 'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4' ),
+		'crack-sealing-cost'           => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
+		'asphalt-crack-sealing-guide'  => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
+		'darzgiri-asphalt-bozorgrah-mastic-garm' => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
+	);
+}
+
+function abm_seo_video_html( $slug ) {
+	$map = abm_seo_video_map();
+	if ( empty( $map[ $slug ] ) ) {
+		return '';
+	}
+	$all   = abm_seo_videos();
+	$items = '';
+	foreach ( $map[ $slug ] as $file ) {
+		$vid = abm_seo_find_attachment( $file );
+		if ( ! $vid || ! isset( $all[ $file ] ) ) {
+			continue;
+		}
+		list( $name, $desc, $dur ) = $all[ $file ];
+		$src    = wp_get_attachment_url( $vid );
+		$pid    = abm_seo_find_attachment( str_replace( '.mp4', '-poster.webp', $file ) );
+		$poster = $pid ? wp_get_attachment_url( $pid ) : '';
+		$date   = get_post_time( 'c', true, $vid );
+		$ld     = array(
+			'@context'     => 'https://schema.org',
+			'@type'        => 'VideoObject',
+			'name'         => $name,
+			'description'  => $desc,
+			'contentUrl'   => $src,
+			'uploadDate'   => $date,
+			'duration'     => $dur,
+			'inLanguage'   => 'fa-IR',
+			'publisher'    => array( '@id' => home_url( '/#organization' ) ),
+		);
+		if ( $poster ) {
+			$ld['thumbnailUrl'] = $poster;
+		}
+		$items .= '<figure class="abm-video" style="margin:0 0 18px;text-align:center">'
+			. '<video controls preload="metadata" playsinline width="720" height="1280"' . ( $poster ? ' poster="' . esc_url( $poster ) . '"' : '' ) . ' style="width:100%;max-width:400px;height:auto;border-radius:14px;background:#0f172a">'
+			. '<source src="' . esc_url( $src ) . '" type="video/mp4"></video>'
+			. '<figcaption style="font-size:14px;color:#64748b;margin-top:6px">' . esc_html( $name ) . '</figcaption></figure>'
+			. '<script type="application/ld+json">' . wp_json_encode( $ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>';
+	}
+	if ( ! $items ) {
+		return '';
+	}
+	return '<section class="abm-video-section" style="margin:24px 0"><h2>ویدیوی پروژه</h2>' . $items . '</section>';
+}
+
+add_filter( 'the_content', function ( $content ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || false !== strpos( $content, 'abm-video-section' ) ) {
+		return $content;
+	}
+	$post = get_post();
+	if ( ! $post ) {
+		return $content;
+	}
+	$html = abm_seo_video_html( $post->post_name );
+	if ( ! $html ) {
+		return $content;
+	}
+	$pos = strpos( $content, '<h2' );
+	return ( false === $pos ) ? $content . $html : substr( $content, 0, $pos ) . $html . substr( $content, $pos );
+}, 25 );
