@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 1.7.0
+ * Version: 1.8.0
  * Author: Asfaltbama
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -654,9 +654,9 @@ add_filter( 'the_content', function ( $content ) {
  * ---------------------------------------------------------------------- */
 function abm_seo_videos() {
 	return array(
-		'jodasazi-milgerd-zayeat-ahan-takhrib-asfaltbama.mp4' => array( 'جداسازی میلگرد و ضایعات آهن از نخاله‌ی تخریب', 'اکیپ آسفالت با ما میلگردها و آهن‌آلات را از نخاله‌ی بتنی تخریب جدا می‌کند تا ضایعات آهن تفکیک‌شده با باسکول توزین و درب محل خریداری شود؛ بیل مکانیکی هیوندای 220LC-9S در کارگاه تخریب در تهران.', 'PT27S' ),
-		'takhrib-bargiri-nakhale-bil-mechaniki-asfaltbama.mp4' => array( 'بارگیری ضایعات آهن و نخاله‌ی تخریب با بیل مکانیکی', 'بارگیری میلگرد و آهن‌آلات تخریب با بیل مکانیکی هیوندای در کامیون کمپرسی برای توزین و خرید ضایعات و حمل نخاله به محل تخلیه‌ی مجاز؛ پروژه‌ی آسفالت با ما در تهران.', 'PT1M20S' ),
-		'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4' => array( 'تخریب کف‌سازی و محوطه با بیل مکانیکی در تهران', 'نخاله‌ی بتنی حاصل از تخریب کف‌سازی یک محوطه‌ی بزرگ در تهران توسط اکیپ آسفالت با ما، پیش از جداسازی آهن‌آلات و حمل نخاله.', 'PT17S' ),
+		'jodasazi-milgerd-zayeat-ahan-takhrib-asfaltbama.mp4' => array( 'جداسازی میلگرد و ضایعات آهن در تخریب محوطه‌ی برج میلاد', 'اکیپ آسفالت با ما در پروژه‌ی تخریب محوطه‌ی برج میلاد تهران، میلگردها و آهن‌آلات را از نخاله‌ی بتنی جدا می‌کند تا ضایعات آهن تفکیک‌شده با باسکول توزین و خریداری شود؛ بیل مکانیکی هیوندای 220LC-9S.', 'PT27S' ),
+		'takhrib-bargiri-nakhale-bil-mechaniki-asfaltbama.mp4' => array( 'بارگیری ضایعات آهن و نخاله با بیل مکانیکی در محوطه‌ی برج میلاد', 'بارگیری میلگرد و آهن‌آلات تخریب با بیل مکانیکی هیوندای در کامیون کمپرسی برای توزین و خرید ضایعات و حمل نخاله به محل تخلیه‌ی مجاز؛ پروژه‌ی تخریب محوطه‌ی برج میلاد تهران توسط آسفالت با ما.', 'PT1M20S' ),
+		'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4' => array( 'تخریب کف‌سازی محوطه‌ی برج میلاد تهران', 'نخاله‌ی بتنی حاصل از تخریب کف‌سازی محوطه‌ی برج میلاد تهران توسط اکیپ آسفالت با ما، پیش از جداسازی آهن‌آلات و حمل نخاله.', 'PT17S' ),
 		'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' => array( 'درزگیری ترک آسفالت بزرگراه با ماستیک گرم', 'اجرای درزگیری ترک‌های آسفالت بزرگراه با دستگاه ماستیک گرم (قیر پلیمری) توسط اکیپ آسفالت با ما: تمیزکاری ترک با دمنده و تزریق ماستیک گرم.', 'PT26S' ),
 	);
 }
@@ -670,7 +670,7 @@ function abm_seo_video_map() {
 		'haml-nakhale-sakhtemani-tehran' => array( 'takhrib-bargiri-nakhale-bil-mechaniki-asfaltbama.mp4' ),
 		'demolition-cost-guide'        => array( 'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4' ),
 		'demolition-and-excavation'    => array( 'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4', 'jodasazi-milgerd-zayeat-ahan-takhrib-asfaltbama.mp4' ),
-		'takhrib-mohavate-bil-mechaniki' => array( 'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4' ),
+		'takhrib-mohavate-bil-mechaniki' => array( 'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4', 'jodasazi-milgerd-zayeat-ahan-takhrib-asfaltbama.mp4' ),
 		'crack-sealing-cost'           => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
 		'asphalt-crack-sealing-guide'  => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
 		'darzgiri-asphalt-bozorgrah-mastic-garm' => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
@@ -735,3 +735,40 @@ add_filter( 'the_content', function ( $content ) {
 	$pos = strpos( $content, '<h2' );
 	return ( false === $pos ) ? $content . $html : substr( $content, 0, $pos ) . $html . substr( $content, $pos );
 }, 25 );
+
+/* -------------------------------------------------------------------------
+ * ۱۴. نام پروژه در پیش‌نویس «تخریب محوطه» (فقط اگر هنوز پیش‌نویس است، یک بار)
+ * ---------------------------------------------------------------------- */
+add_action( 'admin_init', function () {
+	if ( get_option( 'abm_seo_milad_applied' ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$p = abm_seo_find_post( 'takhrib-mohavate-bil-mechaniki' );
+	if ( ! $p ) {
+		return;
+	}
+	if ( 'draft' === $p->post_status ) {
+		$content = str_replace(
+			array( '[محل پروژه]', 'در این پروژه، اکیپ آسفالت با ما کف‌سازی یک محوطه را' ),
+			array( 'محوطه‌ی برج میلاد، تهران', 'در پروژه‌ی محوطه‌ی برج میلاد تهران، اکیپ آسفالت با ما کف‌سازی محوطه را' ),
+			$p->post_content
+		);
+		kses_remove_filters();
+		wp_update_post(
+			array(
+				'ID'           => $p->ID,
+				'post_title'   => 'تخریب محوطه‌ی برج میلاد با بیل مکانیکی؛ گزارش پروژه',
+				'post_content' => $content,
+			)
+		);
+		kses_init_filters();
+		update_post_meta( $p->ID, 'rank_math_title', 'تخریب محوطه‌ی برج میلاد با بیل مکانیکی | آسفالت با ما' );
+		update_post_meta( $p->ID, 'rank_math_description', 'گزارش تصویری تخریب کف‌سازی بتنی محوطه‌ی برج میلاد تهران با بیل مکانیکی هیوندای: حفظ المان‌ها، جداسازی و خرید آهن‌آلات و حمل نخاله. تخریب و خاکبرداری در تهران.' );
+		update_post_meta( $p->ID, 'rank_math_focus_keyword', 'تخریب محوطه' );
+		$thumb = get_post_thumbnail_id( $p->ID );
+		if ( $thumb ) {
+			update_post_meta( $thumb, '_wp_attachment_image_alt', 'تخریب کف‌سازی بتنی محوطه‌ی برج میلاد تهران با بیل مکانیکی هیوندای' );
+		}
+	}
+	update_option( 'abm_seo_milad_applied', 1, false );
+} );
