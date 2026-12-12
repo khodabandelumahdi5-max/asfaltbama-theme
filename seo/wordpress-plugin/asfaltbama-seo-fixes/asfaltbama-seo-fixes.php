@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Author: Asfaltbama
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -1195,3 +1195,79 @@ add_action( 'admin_notices', function () {
 	wp_nonce_field( 'abm_seo_indexnow_all' );
 	echo '<input type="hidden" name="action" value="abm_seo_indexnow_all"><button class="button button-primary">ارسال همه‌ی صفحات منتشرشده به Bing</button></form></p></div>';
 } );
+
+/* -------------------------------------------------------------------------
+ * ۱۸. وارد کردن خودکار عکس‌ها به «رسانه» — عکس‌ها داخل خود افزونه‌اند (assets/photos)
+ * با یک دکمه در «ابزارها ← Asfaltbama SEO» همه به کتابخانه‌ی رسانه اضافه می‌شوند
+ * (فایل‌هایی که قبلاً هست دوباره اضافه نمی‌شوند).
+ * ---------------------------------------------------------------------- */
+function abm_seo_import_photos() {
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	$dir   = plugin_dir_path( __FILE__ ) . 'assets/photos/';
+	$files = glob( $dir . '*.webp' );
+	$all   = abm_seo_images();
+	$added = 0;
+	$skip  = 0;
+	$errs  = array();
+	@set_time_limit( 300 );
+	foreach ( (array) $files as $path ) {
+		$name = basename( $path );
+		if ( abm_seo_find_attachment( $name ) ) {
+			$skip++;
+			continue;
+		}
+		$up = wp_upload_bits( $name, null, file_get_contents( $path ) );
+		if ( ! empty( $up['error'] ) ) {
+			$errs[] = $name . ': ' . $up['error'];
+			continue;
+		}
+		$m     = isset( $all[ $name ] ) ? $all[ $name ] : null;
+		$title = $m ? $m['title'] : str_replace( array( '-asfaltbama', '-' ), array( '', ' ' ), pathinfo( $name, PATHINFO_FILENAME ) );
+		$id    = wp_insert_attachment(
+			array(
+				'post_mime_type' => 'image/webp',
+				'post_title'     => $title,
+				'post_excerpt'   => $m ? $m['caption'] : '',
+				'post_content'   => $m ? $m['alt'] : '',
+				'post_status'    => 'inherit',
+			),
+			$up['file']
+		);
+		if ( is_wp_error( $id ) || ! $id ) {
+			$errs[] = $name . ': ثبت در رسانه انجام نشد';
+			continue;
+		}
+		wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $up['file'] ) );
+		if ( $m ) {
+			update_post_meta( $id, '_wp_attachment_image_alt', $m['alt'] );
+		}
+		$added++;
+	}
+	$msg = 'عکس‌ها: ' . $added . ' عکس به رسانه اضافه شد، ' . $skip . ' عکس از قبل بود.';
+	if ( $errs ) {
+		$msg .= ' خطا: ' . implode( ' | ', $errs );
+	}
+	return $msg;
+}
+add_action( 'admin_post_abm_seo_import_photos', function () {
+	if ( ! current_user_can( 'upload_files' ) || ! check_admin_referer( 'abm_seo_import_photos' ) ) {
+		wp_die( 'دسترسی ندارید.' );
+	}
+	set_transient( 'abm_seo_gallery_msg', abm_seo_import_photos(), 60 );
+	wp_safe_redirect( admin_url( 'tools.php?page=asfaltbama-seo' ) );
+	exit;
+} );
+add_action( 'admin_notices', function () {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || 'tools_page_asfaltbama-seo' !== $screen->id ) {
+		return;
+	}
+	echo '<div class="notice notice-warning"><p><strong>قدم ۱ — عکس‌های پروژه:</strong> ';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">';
+	wp_nonce_field( 'abm_seo_import_photos' );
+	echo '<input type="hidden" name="action" value="abm_seo_import_photos"><button class="button button-primary">افزودن ۱۸ عکس پروژه به رسانه</button></form>';
+	echo ' (ویدیو را جداگانه از «رسانه ← افزودن» آپلود کنید.)</p></div>';
+} );
+
+/* بعد از وارد شدن عکس‌ها، متن جایگزین و کپشن را همان لحظه هم تنظیم کن */
