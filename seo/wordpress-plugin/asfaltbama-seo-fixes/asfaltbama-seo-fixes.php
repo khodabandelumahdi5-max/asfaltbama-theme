@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 2.4.0
+ * Version: 2.4.1
  * Author: Asfaltbama
  * Update URI: https://github.com/khodabandelumahdi5-max/asfaltbama-theme
  * Requires at least: 6.0
@@ -1071,14 +1071,28 @@ add_action( 'admin_init', function () {
 
 /* دکمه‌ی ساخت صفحه‌ی «گالری پروژه‌ها» (پیش‌نویس) در ابزارها ← Asfaltbama SEO */
 function abm_seo_create_gallery_page() {
-	$exists = get_page_by_path( 'project-gallery' );
+	$exists = get_page_by_path( 'project-gallery', OBJECT, 'page' );
+	if ( ! $exists ) {
+		$found  = get_posts( array( 'post_type' => 'page', 'post_status' => array( 'draft', 'pending', 'private', 'trash', 'publish' ), 'name' => 'project-gallery', 'numberposts' => 1 ) );
+		$exists = $found ? $found[0] : null;
+	}
+	if ( ! $exists ) {
+		$found  = get_posts( array( 'post_type' => 'page', 'post_status' => array( 'draft', 'pending', 'private', 'trash' ), 'title' => 'نمونه‌کار و قیمت آسفالت، ایزوگام و قیرگونی در تهران', 'numberposts' => 1 ) );
+		$exists = $found ? $found[0] : null;
+	}
 	if ( $exists ) {
-		return 'صفحه‌ی گالری از قبل وجود دارد (شناسه ' . $exists->ID . ').';
+		if ( 'trash' === $exists->post_status ) {
+			wp_untrash_post( $exists->ID );
+		}
+		if ( 'publish' !== get_post_status( $exists->ID ) || 'project-gallery' !== $exists->post_name ) {
+			wp_update_post( array( 'ID' => $exists->ID, 'post_status' => 'publish', 'post_name' => 'project-gallery' ) );
+		}
+		return 'صفحه‌ی گالری منتشر است: ' . get_permalink( $exists->ID );
 	}
 	$id = wp_insert_post(
 		array(
 			'post_type'    => 'page',
-			'post_status'  => 'draft',
+			'post_status'  => 'publish',
 			'post_title'   => 'نمونه‌کار و قیمت آسفالت، ایزوگام و قیرگونی در تهران',
 			'post_name'    => 'project-gallery',
 			'post_content' => "<p><strong>پاسخ کوتاه:</strong> آسفالت با ما پیمانکار آسفالتکاری، اجرای ایزوگام و قیرگونی و خاکبرداری در تهران و کرج است. همه‌ی عکس‌ها و ویدیوهای این صفحه از پروژه‌های واقعی اکیپ خودمان است؛ ایزوگام با تست آب و ضمانت ۱۰ ساله اجرا می‌شود و بازدید و برآورد رایگان است. تماس: ۰۹۱۹۱۲۹۹۵۵۹.</p>\n[abm_gallery]",
@@ -1091,7 +1105,7 @@ function abm_seo_create_gallery_page() {
 	update_post_meta( $id, 'rank_math_title', 'نمونه‌کار و قیمت آسفالت، ایزوگام و قیرگونی | آسفالت با ما' );
 	update_post_meta( $id, 'rank_math_description', 'عکس و ویدیوی پروژه‌های واقعی آسفالت با ما: آسفالتکاری در تهران، اجرای ایزوگام فویل‌دار با ضمانت ۱۰ ساله و تست آب، نصب قیرگونی و فروش ایزوگام بام گستر. لینک قیمت‌ها.' );
 	update_post_meta( $id, 'rank_math_focus_keyword', 'نمونه کار ایزوگام' );
-	return 'صفحه‌ی گالری به‌صورت پیش‌نویس ساخته شد (شناسه ' . $id . ').';
+	return 'صفحه‌ی گالری ساخته و منتشر شد: ' . get_permalink( $id );
 }
 add_action( 'admin_post_abm_seo_gallery', function () {
 	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'abm_seo_gallery' ) ) {
@@ -1118,7 +1132,7 @@ add_action( 'admin_notices', function () {
 	echo '<div class="notice notice-info"><p><strong>عکس‌های پروژه:</strong> ' . esc_html( $n . ' از ' . count( abm_seo_images() ) ) . ' عکس در رسانه پیدا شد. ';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">';
 	wp_nonce_field( 'abm_seo_gallery' );
-	echo '<input type="hidden" name="action" value="abm_seo_gallery"><button class="button">ساخت صفحه‌ی گالری پروژه‌ها (پیش‌نویس)</button></form></p></div>';
+	echo '<input type="hidden" name="action" value="abm_seo_gallery"><button class="button">ساخت و انتشار صفحه‌ی گالری پروژه‌ها</button></form></p></div>';
 } );
 
 /* -------------------------------------------------------------------------
