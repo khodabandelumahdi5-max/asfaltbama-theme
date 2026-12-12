@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 1.9.0
+ * Version: 2.0.0
  * Author: Asfaltbama
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -657,6 +657,7 @@ function abm_seo_videos() {
 		'jodasazi-milgerd-zayeat-ahan-takhrib-asfaltbama.mp4' => array( 'جداسازی میلگرد و ضایعات آهن در تخریب محوطه‌ی برج میلاد', 'اکیپ آسفالت با ما در پروژه‌ی تخریب محوطه‌ی برج میلاد تهران، میلگردها و آهن‌آلات را از نخاله‌ی بتنی جدا می‌کند تا ضایعات آهن تفکیک‌شده با باسکول توزین و خریداری شود؛ بیل مکانیکی هیوندای 220LC-9S.', 'PT27S' ),
 		'takhrib-bargiri-nakhale-bil-mechaniki-asfaltbama.mp4' => array( 'بارگیری ضایعات آهن و نخاله با بیل مکانیکی در محوطه‌ی برج میلاد', 'بارگیری میلگرد و آهن‌آلات تخریب با بیل مکانیکی هیوندای در کامیون کمپرسی برای توزین و خرید ضایعات و حمل نخاله به محل تخلیه‌ی مجاز؛ پروژه‌ی تخریب محوطه‌ی برج میلاد تهران توسط آسفالت با ما.', 'PT1M20S' ),
 		'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4' => array( 'تخریب کف‌سازی محوطه‌ی برج میلاد تهران', 'نخاله‌ی بتنی حاصل از تخریب کف‌سازی محوطه‌ی برج میلاد تهران توسط اکیپ آسفالت با ما، پیش از جداسازی آهن‌آلات و حمل نخاله.', 'PT17S' ),
+		'ejraye-izogam-va-rang-sakoo-amphitheater-asfaltbama.mp4' => array( 'اجرای ایزوگام و رنگ‌آمیزی سکوهای آمفی‌تئاتر روباز', 'اکیپ آسفالت با ما سکوهای پله‌ای آمفی‌تئاتر روباز را ایزوگام و سپس رنگ‌آمیزی می‌کند تا عایق در برابر آفتاب و آب محافظت شود؛ درزها با قیر بسته شده‌اند.', 'PT1M54S' ),
 		'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' => array( 'درزگیری ترک آسفالت بزرگراه با ماستیک گرم', 'اجرای درزگیری ترک‌های آسفالت بزرگراه با دستگاه ماستیک گرم (قیر پلیمری) توسط اکیپ آسفالت با ما: تمیزکاری ترک با دمنده و تزریق ماستیک گرم.', 'PT26S' ),
 	);
 }
@@ -674,6 +675,8 @@ function abm_seo_video_map() {
 		'crack-sealing-cost'           => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
 		'asphalt-crack-sealing-guide'  => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
 		'darzgiri-asphalt-bozorgrah-mastic-garm' => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
+		'isogam-installation-steps'    => array( 'ejraye-izogam-va-rang-sakoo-amphitheater-asfaltbama.mp4' ),
+		'isogam-price-guide'           => array( 'ejraye-izogam-va-rang-sakoo-amphitheater-asfaltbama.mp4' ),
 	);
 }
 
@@ -822,4 +825,197 @@ add_action( 'admin_notices', function () {
 		echo esc_html( sprintf( 'زمان: %s | هدر ورود رسید: %s | نوع: %s | نام کاربری دریافت‌شده: %s | HTTPS: %s | رمز برنامه فعال: %s | نتیجه: %s', $s['time'], $s['header'], $s['scheme'], $s['php_auth_user'], $s['is_ssl'], $s['ap_available'], $s['result'] ) );
 	}
 	echo '</p></div>';
+} );
+
+/* -------------------------------------------------------------------------
+ * ۱۶. عکس‌های پروژه برای Google Images (با لوگوی آسفالت با ما)
+ * فایل‌های WebP را با همین نام در «رسانه» آپلود کنید. افزونه خودکار:
+ *  - متن جایگزین، عنوان، توضیح و کپشن هر عکس را یک بار تنظیم می‌کند؛
+ *  - عکس‌ها را در مقاله‌ی مرتبط (قبل از دومین تیتر H2) با اسکیمای ImageObject نشان می‌دهد؛
+ *  - شورت‌کد [abm_gallery] را برای صفحه‌ی «گالری پروژه‌ها» فراهم می‌کند.
+ * ---------------------------------------------------------------------- */
+function abm_seo_images() {
+	return array(
+		'ejraye-izogam-foildar-posht-bam-sakhteman-nosaz-asfaltbama.webp' => array( 'post' => 'isogam-price-guide', 'title' => 'اجرای ایزوگام فویل‌دار روی پشت‌بام ساختمان نوساز', 'alt' => 'اجرای ایزوگام فویل‌دار روی پشت‌بام ساختمان نوساز با هم‌پوشانی و درزگیری قیری – آسفالت با ما', 'caption' => 'ایزوگام فویل‌دار پشت‌بام ساختمان نوساز؛ هم‌پوشانی‌ها و درزها با مشعل حرارت داده شده‌اند. اجرا: آسفالت با ما، ضمانت ۱۰ ساله.' ),
+		'izogam-posht-bam-va-jan-panah-apartman-tehran-asfaltbama.webp' => array( 'post' => 'isogam-installation-steps', 'title' => 'ایزوگام پشت‌بام و جان‌پناه آپارتمان در تهران', 'alt' => 'ایزوگام کف پشت‌بام و دیوار جان‌پناه آپارتمان در تهران با برگشت ایزوگام روی دیوار – آسفالت با ما', 'caption' => 'برگشت ایزوگام روی دیوار جان‌پناه تا ارتفاع کامل؛ مهم‌ترین جزئیات برای جلوگیری از نشت آب در گوشه‌ها.' ),
+		'izogam-kaf-va-divar-posht-bam-tehran-asfaltbama.webp' => array( 'post' => 'isogam-price-guide', 'title' => 'ایزوگام کف و دیوار پشت‌بام در تهران', 'alt' => 'عایق‌کاری کامل کف و دیوارهای پشت‌بام با ایزوگام فویل‌دار و درزگیری قیر – آسفالت با ما', 'caption' => 'پشت‌بام آپارتمان در تهران پس از اجرای ایزوگام؛ کف، جان‌پناه و پایه‌ی کولرها عایق شده‌اند.' ),
+		'izogam-posht-bam-villa-asfaltbama.webp' => array( 'post' => 'roof-leak-after-isogam', 'title' => 'ایزوگام پشت‌بام ویلا', 'alt' => 'ایزوگام پشت‌بام ویلا با درزهای قیرمالی‌شده و عایق‌کاری دور دودکش – آسفالت با ما', 'caption' => 'عایق‌کاری دور دودکش و لوله‌ها نقطه‌ی اصلی نشتی بعد از ایزوگام است؛ در این پروژه با برش و برگشت ایزوگام بسته شده است.' ),
+		'izogam-posht-bam-mojtama-maskouni-zemanat-10-sale-asfaltbama.webp' => array( 'post' => 'asphalt-isogam-warranty-guide', 'title' => 'ایزوگام پشت‌بام مجتمع مسکونی با ضمانت ۱۰ ساله', 'alt' => 'پشت‌بام مجتمع مسکونی پس از اجرای ایزوگام با ضمانت ۱۰ ساله و تست آب – آسفالت با ما', 'caption' => 'پس از اجرا، پشت‌بام تست آب می‌شود و ضمانت‌نامه‌ی ۱۰ ساله‌ی کتبی تحویل می‌گیرد.' ),
+		'ghirgooni-sagf-shibdar-asfaltbama.webp' => array( 'post' => 'bitumen-roofing-price', 'title' => 'قیرگونی سقف شیب‌دار', 'alt' => 'اجرای قیرگونی سقف شیب‌دار با قیر داغ و گونی کنفی – آسفالت با ما', 'caption' => 'قیرگونی سقف شیب‌دار؛ لایه‌ی قیر داغ، گونی و قیر رویه به‌صورت یکپارچه اجرا شده است.' ),
+		'ghir-satli-ghirgooni-va-izogam-asfaltbama.webp' => array( 'post' => 'buy-drum-bitumen', 'title' => 'قیر سطلی برای قیرگونی و ایزوگام', 'alt' => 'سطل‌های قیر آماده برای قیرگونی و زیرسازی ایزوگام در انبار – آسفالت با ما', 'caption' => 'قیر سطلی مصرفی در پروژه‌های قیرگونی و پرایمر زیر ایزوگام.' ),
+		'rol-izogam-pashm-shishe-iran-la4-asfaltbama.webp' => array( 'post' => 'isogam-brands-price', 'title' => 'رول ایزوگام پشم شیشه ایران LA4', 'alt' => 'رول ایزوگام پشم شیشه ایران مدل LA4 مناطق معتدل نوع H – آسفالت با ما', 'caption' => 'ایزوگام پشم شیشه ایران LA4 (ویژه مناطق معتدل، نوع H) با برچسب استاندارد؛ برند و مدل را قبل از اجرا روی رول ببینید.' ),
+		'ghirgooni-posht-bam-sakhteman-asfaltbama.webp' => array( 'post' => 'bitumen-roofing-price', 'title' => 'قیرگونی پشت‌بام ساختمان', 'alt' => 'قیرگونی پشت‌بام ساختمان و عایق‌کاری پایه‌ی لوله‌ها – آسفالت با ما', 'caption' => 'قیرگونی پشت‌بام بزرگ؛ پایه‌ی لوله‌ها و تأسیسات جداگانه عایق شده‌اند.' ),
+		'anbar-rol-izogam-omid-gostar-delijan-asfaltbama.webp' => array( 'post' => 'isogam-roll-price', 'title' => 'انبار رول ایزوگام امیدگستر دلیجان', 'alt' => 'انبار رول‌های ایزوگام امیدگستر دلیجان آماده‌ی ارسال به پروژه – آسفالت با ما', 'caption' => 'موجودی رول ایزوگام امیدگستر دلیجان در انبار؛ رول‌ها ایستاده و دور از آفتاب نگهداری می‌شوند.' ),
+		'rol-izogam-foildar-pashm-shishe-iran-asfaltbama.webp' => array( 'post' => 'isogam-roll-price', 'title' => 'رول ایزوگام فویل‌دار پشم شیشه ایران', 'alt' => 'برچسب رول ایزوگام فویل‌دار پشم شیشه ایران با مشخصات ضخامت و وزن – آسفالت با ما', 'caption' => 'روی برچسب رول، ضخامت، وزن و شماره‌ی استاندارد درج شده است؛ قبل از خرید بررسی کنید.' ),
+		'rol-izogam-pashm-shishe-dar-anbar-asfaltbama.webp' => array( 'post' => 'isogam-brands-price', 'title' => 'رول‌های ایزوگام پشم شیشه در انبار', 'alt' => 'ردیف رول‌های ایزوگام پشم شیشه ایران در انبار آسفالت با ما', 'caption' => 'رول‌های ایزوگام پشم شیشه ایران آماده‌ی اجرا.' ),
+		'gooni-kanafi-ghirgooni-asfaltbama.webp' => array( 'post' => 'bitumen-roofing-price', 'title' => 'گونی کنفی مخصوص قیرگونی', 'alt' => 'گونی کنفی (چتایی) مخصوص قیرگونی پشت‌بام و سرویس بهداشتی – آسفالت با ما', 'caption' => 'گونی کنفی سالم و بدون پارگی؛ مصالح اصلی قیرگونی در کنار قیر.' ),
+		'asfalt-garm-jadid-mohavate-maghaze-asfaltbama.webp' => array( 'post' => 'asphalt-price-per-cm', 'title' => 'آسفالت گرم جدید محوطه‌ی جلوی مغازه', 'alt' => 'آسفالت گرم تازه‌اجراشده در محوطه‌ی جلوی مغازه با درز اتصال صاف به آسفالت قدیم – آسفالت با ما', 'caption' => 'اتصال آسفالت جدید به قدیم با برش لبه و قیرپاشی؛ درز صاف و بدون پله.' ),
+		'asfalt-koocheh-va-vorodi-parking-tehran-asfaltbama.webp' => array( 'post' => 'asphalt-price-per-cm', 'title' => 'آسفالت کوچه و ورودی پارکینگ در تهران', 'alt' => 'آسفالت کردن کوچه و ورودی پارکینگ ساختمان در تهران – آسفالت با ما', 'caption' => 'آسفالت کوچه و ورودی پارکینگ؛ دور دریچه و درخت با دست پرداخت شده است.' ),
+		'izogam-sagf-anbar-va-kargah-asfaltbama.webp' => array( 'post' => 'isogam-installation-steps', 'title' => 'ایزوگام سقف انبار و کارگاه', 'alt' => 'ایزوگام فویل‌دار سقف انبار و کارگاه با برگشت روی دیوار – آسفالت با ما', 'caption' => 'ایزوگام سقف انبار؛ ردیف‌ها عمود بر شیب و برگشت کامل روی دیوار کناری.' ),
+		'ghaltak-zani-asfalt-garm-asfaltbama.webp' => array( 'post' => 'asphalt-price-per-ton', 'title' => 'غلتک‌زنی آسفالت گرم', 'alt' => 'غلتک‌زنی آسفالت گرم تازه برای تراکم کامل لایه – آسفالت با ما', 'caption' => 'غلتک‌زنی بلافاصله بعد از پخش، تراکم و عمر آسفالت را تعیین می‌کند.' ),
+	);
+}
+
+function abm_seo_image_ld( $id, $m ) {
+	return array(
+		'@context'        => 'https://schema.org',
+		'@type'           => 'ImageObject',
+		'contentUrl'      => wp_get_attachment_url( $id ),
+		'name'            => $m['title'],
+		'caption'         => $m['caption'],
+		'description'     => $m['alt'],
+		'inLanguage'      => 'fa-IR',
+		'creator'         => array( '@type' => 'Organization', 'name' => 'آسفالت با ما', '@id' => home_url( '/#organization' ) ),
+		'creditText'      => 'آسفالت با ما – asfaltbama.com',
+		'copyrightNotice' => '© آسفالت با ما – asfaltbama.com',
+		'copyrightHolder' => array( '@id' => home_url( '/#organization' ) ),
+		'acquireLicensePage' => home_url( '/contact/' ),
+	);
+}
+
+function abm_seo_image_figure( $file, $m, $with_link = false ) {
+	$id = abm_seo_find_attachment( $file );
+	if ( ! $id ) {
+		return '';
+	}
+	$img = wp_get_attachment_image( $id, 'large', false, array( 'alt' => $m['alt'], 'title' => $m['title'], 'loading' => 'lazy', 'decoding' => 'async', 'style' => 'width:100%;height:auto;border-radius:12px' ) );
+	if ( ! $img ) {
+		return '';
+	}
+	$cap = esc_html( $m['caption'] );
+	if ( $with_link ) {
+		$p = abm_seo_find_post( $m['post'] );
+		if ( $p && 'publish' === $p->post_status ) {
+			$cap .= ' <a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a>';
+		}
+	}
+	return '<figure class="abm-photo" style="margin:0">' . $img
+		. '<figcaption style="font-size:13px;line-height:1.8;color:#64748b;margin-top:6px">' . $cap . '</figcaption></figure>'
+		. '<script type="application/ld+json">' . wp_json_encode( abm_seo_image_ld( $id, $m ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>';
+}
+
+function abm_seo_image_grid( $figs ) {
+	return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">' . $figs . '</div>';
+}
+
+add_filter( 'the_content', function ( $content ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || false !== strpos( $content, 'abm-photo-section' ) ) {
+		return $content;
+	}
+	$post = get_post();
+	if ( ! $post ) {
+		return $content;
+	}
+	$figs = '';
+	foreach ( abm_seo_images() as $file => $m ) {
+		if ( $m['post'] === $post->post_name ) {
+			$figs .= abm_seo_image_figure( $file, $m );
+		}
+	}
+	if ( ! $figs ) {
+		return $content;
+	}
+	$html = '<section class="abm-photo-section" style="margin:24px 0"><h2>تصاویر پروژه‌های آسفالت با ما</h2>' . abm_seo_image_grid( $figs ) . '</section>';
+	$first = strpos( $content, '<h2' );
+	$pos   = ( false === $first ) ? false : strpos( $content, '<h2', $first + 3 );
+	return ( false === $pos ) ? $content . $html : substr( $content, 0, $pos ) . $html . substr( $content, $pos );
+}, 26 );
+
+add_shortcode( 'abm_gallery', function () {
+	$groups = array(
+		'ایزوگام پشت‌بام'      => array( 'isogam-price-guide', 'isogam-installation-steps', 'asphalt-isogam-warranty-guide', 'roof-leak-after-isogam' ),
+		'قیرگونی و مصالح قیری' => array( 'bitumen-roofing-price', 'buy-drum-bitumen' ),
+		'رول ایزوگام و برندها' => array( 'isogam-roll-price', 'isogam-brands-price' ),
+		'آسفالت'               => array( 'asphalt-price-per-cm', 'asphalt-price-per-ton' ),
+	);
+	$out = '';
+	foreach ( $groups as $label => $posts ) {
+		$figs = '';
+		foreach ( abm_seo_images() as $file => $m ) {
+			if ( in_array( $m['post'], $posts, true ) ) {
+				$figs .= abm_seo_image_figure( $file, $m, true );
+			}
+		}
+		if ( $figs ) {
+			$out .= '<h2>' . esc_html( $label ) . '</h2>' . abm_seo_image_grid( $figs );
+		}
+	}
+	return $out ? '<div class="abm-gallery">' . $out . '</div>' : '<p>تصاویر هنوز در کتابخانه‌ی رسانه آپلود نشده‌اند.</p>';
+} );
+
+/* متن جایگزین / عنوان / کپشن فایل‌های آپلودشده — یک بار برای هر فایل */
+add_action( 'admin_init', function () {
+	$done = get_option( 'abm_seo_images_meta_done', array() );
+	if ( ! is_array( $done ) ) {
+		$done = array();
+	}
+	$changed = false;
+	foreach ( abm_seo_images() as $file => $m ) {
+		if ( isset( $done[ $file ] ) ) {
+			continue;
+		}
+		$id = abm_seo_find_attachment( $file );
+		if ( ! $id ) {
+			continue;
+		}
+		update_post_meta( $id, '_wp_attachment_image_alt', $m['alt'] );
+		wp_update_post( array( 'ID' => $id, 'post_title' => $m['title'], 'post_excerpt' => $m['caption'], 'post_content' => $m['alt'] ) );
+		$done[ $file ] = $id;
+		$changed       = true;
+	}
+	if ( $changed ) {
+		update_option( 'abm_seo_images_meta_done', $done, false );
+	}
+} );
+
+/* دکمه‌ی ساخت صفحه‌ی «گالری پروژه‌ها» (پیش‌نویس) در ابزارها ← Asfaltbama SEO */
+function abm_seo_create_gallery_page() {
+	$exists = get_page_by_path( 'project-gallery' );
+	if ( $exists ) {
+		return 'صفحه‌ی گالری از قبل وجود دارد (شناسه ' . $exists->ID . ').';
+	}
+	$id = wp_insert_post(
+		array(
+			'post_type'    => 'page',
+			'post_status'  => 'draft',
+			'post_title'   => 'گالری پروژه‌های آسفالت، ایزوگام و قیرگونی',
+			'post_name'    => 'project-gallery',
+			'post_content' => "<p>تصاویر واقعی پروژه‌های اکیپ آسفالت با ما در تهران و اطراف: ایزوگام پشت‌بام با ضمانت ۱۰ ساله و تست آب، قیرگونی، آسفالت محوطه و کوچه. برای مشاوره و بازدید رایگان با ۰۹۱۹۱۲۹۹۵۵۹ تماس بگیرید.</p>\n[abm_gallery]",
+		),
+		true
+	);
+	if ( is_wp_error( $id ) ) {
+		return 'خطا: ' . $id->get_error_message();
+	}
+	update_post_meta( $id, 'rank_math_title', 'گالری پروژه‌های آسفالت، ایزوگام و قیرگونی | آسفالت با ما' );
+	update_post_meta( $id, 'rank_math_description', 'عکس‌های واقعی پروژه‌های آسفالت با ما: ایزوگام پشت‌بام با ضمانت ۱۰ ساله و تست آب، قیرگونی، آسفالت محوطه و کوچه در تهران.' );
+	update_post_meta( $id, 'rank_math_focus_keyword', 'نمونه کار ایزوگام' );
+	return 'صفحه‌ی گالری به‌صورت پیش‌نویس ساخته شد (شناسه ' . $id . ').';
+}
+add_action( 'admin_post_abm_seo_gallery', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'abm_seo_gallery' ) ) {
+		wp_die( 'دسترسی ندارید.' );
+	}
+	set_transient( 'abm_seo_gallery_msg', abm_seo_create_gallery_page(), 60 );
+	wp_safe_redirect( admin_url( 'tools.php?page=asfaltbama-seo' ) );
+	exit;
+} );
+add_action( 'admin_notices', function () {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || 'tools_page_asfaltbama-seo' !== $screen->id ) {
+		return;
+	}
+	$msg = get_transient( 'abm_seo_gallery_msg' );
+	if ( $msg ) {
+		delete_transient( 'abm_seo_gallery_msg' );
+		echo '<div class="notice notice-success"><p>' . esc_html( $msg ) . '</p></div>';
+	}
+	$n = 0;
+	foreach ( abm_seo_images() as $file => $m ) {
+		$n += abm_seo_find_attachment( $file ) ? 1 : 0;
+	}
+	echo '<div class="notice notice-info"><p><strong>عکس‌های پروژه:</strong> ' . esc_html( $n . ' از ' . count( abm_seo_images() ) ) . ' عکس در رسانه پیدا شد. ';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">';
+	wp_nonce_field( 'abm_seo_gallery' );
+	echo '<input type="hidden" name="action" value="abm_seo_gallery"><button class="button">ساخت صفحه‌ی گالری پروژه‌ها (پیش‌نویس)</button></form></p></div>';
 } );
