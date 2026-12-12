@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 2.0.1
+ * Version: 2.1.0
  * Author: Asfaltbama
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -515,6 +515,9 @@ add_filter( 'rank_math/opengraph/facebook/og_description', $abm_price_desc, 100 
 
 function abm_seo_fix_html( $html ) {
 	$html = abm_seo_update_price_dates( $html );
+	if ( function_exists( 'abm_seo_insert_main_photos' ) ) {
+		$html = abm_seo_insert_main_photos( $html );
+	}
 	if ( false === strpos( $html, 'مطلب' ) ) {
 		return $html;
 	}
@@ -922,27 +925,123 @@ add_filter( 'the_content', function ( $content ) {
 	return ( false === $pos ) ? $content . $html : substr( $content, 0, $pos ) . $html . substr( $content, $pos );
 }, 26 );
 
-add_shortcode( 'abm_gallery', function () {
-	$groups = array(
-		'ایزوگام پشت‌بام'      => array( 'isogam-price-guide', 'isogam-installation-steps', 'asphalt-isogam-warranty-guide', 'roof-leak-after-isogam' ),
-		'قیرگونی و مصالح قیری' => array( 'bitumen-roofing-price', 'buy-drum-bitumen' ),
-		'رول ایزوگام و برندها' => array( 'isogam-roll-price', 'isogam-brands-price' ),
-		'آسفالت'               => array( 'asphalt-price-per-cm', 'asphalt-price-per-ton' ),
+function abm_seo_link( $slug, $text ) {
+	$p = abm_seo_find_post( $slug );
+	if ( ! $p ) {
+		$pg = get_page_by_path( $slug );
+		$p  = $pg ? $pg : null;
+	}
+	if ( ! $p || 'publish' !== $p->post_status ) {
+		return esc_html( $text );
+	}
+	return '<a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( $text ) . '</a>';
+}
+
+function abm_seo_gallery_groups() {
+	return array(
+		array(
+			'label' => 'ایزوگام پشت‌بام با ضمانت ۱۰ ساله و تست آب',
+			'posts' => array( 'isogam-price-guide', 'isogam-installation-steps', 'asphalt-isogam-warranty-guide', 'roof-leak-after-isogam' ),
+			'intro' => 'اکیپ آسفالت با ما ایزوگام فویل‌دار و ایزوگام پودری (ساده) را روی پشت‌بام آپارتمان، ویلا، انبار و کارگاه اجرا می‌کند؛ بعد از اجرا تست آب انجام می‌شود و ضمانت‌نامه‌ی کتبی ۱۰ ساله تحویل می‌گیرید. برای ' . abm_seo_link( 'isogam-price-guide', 'قیمت هر متر مربع ایزوگام' ) . '، ' . abm_seo_link( 'isogam-roll-price', 'قیمت ایزوگام فویل‌دار' ) . '، ' . abm_seo_link( 'plain-powder-isogam', 'قیمت ایزوگام پودری' ) . ' و ' . abm_seo_link( 'isogam-installation-steps', 'مراحل اجرای ایزوگام' ) . ' راهنماهای کامل ما را ببینید.',
+		),
+		array(
+			'label' => 'نصب و اجرای قیرگونی',
+			'posts' => array( 'bitumen-roofing-price', 'buy-drum-bitumen' ),
+			'intro' => 'نصب قیرگونی پشت‌بام، سرویس بهداشتی و سقف شیب‌دار با قیر دمیده و گونی کنفی دو بنگال. ' . abm_seo_link( 'bitumen-roofing-price', 'قیمت قیرگونی' ) . '، ' . abm_seo_link( 'bitumen-roofing-steps', 'اجرای قیرگونی' ) . '، ' . abm_seo_link( 'jute-burlap-price', 'قیمت گونی و گونی دو بنگال' ) . ' و ' . abm_seo_link( 'buy-drum-bitumen', 'قیمت قیر بشکه‌ای' ) . ' را در این راهنماها بخوانید.',
+		),
+		array(
+			'label' => 'فروش رول ایزوگام؛ بام گستر، پشم شیشه و امیدگستر',
+			'posts' => array( 'isogam-roll-price', 'isogam-brands-price' ),
+			'intro' => 'فروش رول ایزوگام برندهای رایج دلیجان و پشم شیشه ایران با ارسال به محل پروژه. ' . abm_seo_link( 'bam-gostar-isogam-117', 'فروش ایزوگام بام گستر' ) . '، ' . abm_seo_link( 'isogam-brands-price', 'قیمت برندهای ایزوگام' ) . '، ' . abm_seo_link( 'glass-wool-isogam', 'ایزوگام پشم شیشه' ) . ' و ' . abm_seo_link( 'isogam-delijan', 'ایزوگام دلیجان' ) . '.',
+		),
+		array(
+			'label' => 'آسفالتکاری در تهران و کرج',
+			'posts' => array( 'asphalt-price-per-cm', 'asphalt-price-per-ton' ),
+			'intro' => abm_seo_link( 'asphalt-paving', 'آسفالتکاری' ) . ' حیاط، کوچه، پارکینگ و محوطه با فینیشر و غلتک؛ زیرسازی، قیرپاشی و اتصال صاف به آسفالت قدیم. ' . abm_seo_link( 'asphalt-price-per-ton', 'قیمت هر تن آسفالت' ) . ' و ' . abm_seo_link( 'asphalt-price-per-cm', 'قیمت هر متر مربع آسفالت' ) . ' را با جدول و مثال ببینید.',
+		),
 	);
+}
+
+add_shortcode( 'abm_gallery', function () {
 	$out = '';
-	foreach ( $groups as $label => $posts ) {
+	foreach ( abm_seo_gallery_groups() as $g ) {
 		$figs = '';
 		foreach ( abm_seo_images() as $file => $m ) {
-			if ( in_array( $m['post'], $posts, true ) ) {
+			if ( in_array( $m['post'], $g['posts'], true ) ) {
 				$figs .= abm_seo_image_figure( $file, $m, true );
 			}
 		}
-		if ( $figs ) {
-			$out .= '<h2>' . esc_html( $label ) . '</h2>' . abm_seo_image_grid( $figs );
+		$out .= '<h2>' . esc_html( $g['label'] ) . '</h2><p>' . $g['intro'] . '</p>' . ( $figs ? abm_seo_image_grid( $figs ) : '' );
+	}
+	$out .= '<h2>خاکبرداری و تخریب</h2><p>' . abm_seo_link( 'excavation-and-grading', 'خاکبرداری و گودبرداری' ) . ' با بیل مکانیکی و لودر خودمان؛ برای ' . abm_seo_link( 'excavation-cost-guide', 'قیمت خاکبرداری' ) . ' و ' . abm_seo_link( 'demolition-cost-guide', 'قیمت تخریب ساختمان' ) . ' راهنماها را ببینید.</p>';
+	$v = abm_seo_video_html( 'isogam-installation-steps' );
+	return '<div class="abm-gallery">' . $out . $v . '</div>';
+} );
+
+/* عکس‌ها در صفحات اصلی (صفحه‌ی اول، ایزوگام، آسفالت) — قبل از فوتر */
+function abm_seo_main_page_photos() {
+	return array(
+		'__front__'            => array( 'ejraye-izogam-foildar-posht-bam-sakhteman-nosaz-asfaltbama.webp', 'izogam-posht-bam-mojtama-maskouni-zemanat-10-sale-asfaltbama.webp', 'ghirgooni-sagf-shibdar-asfaltbama.webp', 'asfalt-garm-jadid-mohavate-maghaze-asfaltbama.webp', 'ghaltak-zani-asfalt-garm-asfaltbama.webp', 'anbar-rol-izogam-omid-gostar-delijan-asfaltbama.webp' ),
+		'isogam-waterproofing' => array( 'ejraye-izogam-foildar-posht-bam-sakhteman-nosaz-asfaltbama.webp', 'izogam-kaf-va-divar-posht-bam-tehran-asfaltbama.webp', 'izogam-posht-bam-va-jan-panah-apartman-tehran-asfaltbama.webp', 'izogam-posht-bam-villa-asfaltbama.webp', 'izogam-sagf-anbar-va-kargah-asfaltbama.webp', 'ghirgooni-sagf-shibdar-asfaltbama.webp', 'ghirgooni-posht-bam-sakhteman-asfaltbama.webp', 'gooni-kanafi-ghirgooni-asfaltbama.webp' ),
+		'asphalt-paving'       => array( 'asfalt-garm-jadid-mohavate-maghaze-asfaltbama.webp', 'asfalt-koocheh-va-vorodi-parking-tehran-asfaltbama.webp', 'ghaltak-zani-asfalt-garm-asfaltbama.webp', 'takhlie-asfalt-garm-kamion-komperesi-asfaltbama.webp' ),
+	);
+}
+function abm_seo_insert_main_photos( $html ) {
+	if ( false !== strpos( $html, 'abm-main-photos' ) ) {
+		return $html;
+	}
+	$key = null;
+	if ( is_front_page() ) {
+		$key = '__front__';
+	} elseif ( is_page() ) {
+		$o   = get_queried_object();
+		$key = ( $o && isset( $o->post_name ) ) ? $o->post_name : null;
+	}
+	$map = abm_seo_main_page_photos();
+	if ( ! $key || empty( $map[ $key ] ) ) {
+		return $html;
+	}
+	$all  = abm_seo_images();
+	$figs = '';
+	foreach ( $map[ $key ] as $file ) {
+		if ( isset( $all[ $file ] ) ) {
+			$figs .= abm_seo_image_figure( $file, $all[ $file ], true );
 		}
 	}
-	return $out ? '<div class="abm-gallery">' . $out . '</div>' : '<p>تصاویر هنوز در کتابخانه‌ی رسانه آپلود نشده‌اند.</p>';
-} );
+	if ( ! $figs ) {
+		return $html;
+	}
+	$sec = '<section class="abm-main-photos" dir="rtl" style="max-width:1140px;margin:32px auto;padding:0 16px"><h2 style="margin-bottom:16px">تصاویر پروژه‌های آسفالت با ما</h2>' . abm_seo_image_grid( $figs ) . '</section>';
+	$pos = strpos( $html, '<footer' );
+	if ( false === $pos ) {
+		$pos = strrpos( $html, '</body>' );
+	}
+	return ( false === $pos ) ? $html : substr( $html, 0, $pos ) . $sec . substr( $html, $pos );
+}
+
+/* عنوان‌های سئو برای کلمات کلیدی که هنوز در عنوان نبودند (فقط عنوان؛ توضیحات دست نمی‌خورد) */
+function abm_seo_title_map() {
+	return array(
+		'isogam-price-guide'    => 'قیمت ایزوگام هر متر مربع آذر ۱۴۰۵ با نصب؛ پشت‌بام متری چند؟',
+		'asphalt-price-per-cm'  => 'قیمت هر متر مربع آسفالت و قیمت سانتی آذر ۱۴۰۵؛ ۴، ۵ و ۶ سانت',
+		'plain-powder-isogam'   => 'قیمت ایزوگام پودری و ساده آذر ۱۴۰۵؛ تفاوت با فویل‌دار',
+		'jute-burlap-price'     => 'قیمت گونی قیرگونی آذر ۱۴۰۵؛ گونی دو بنگال، چتایی و کنفی',
+		'bam-gostar-isogam-117' => 'فروش ایزوگام بام گستر دلیجان ۱۱۷؛ قیمت آذر ۱۴۰۵ و تشخیص اصل',
+		'bitumen-roofing-steps' => 'نصب و اجرای قیرگونی پشت‌بام؛ مراحل دو لایه | آسفالت با ما',
+		'buy-drum-bitumen'      => 'قیمت و خرید قیر بشکه‌ای آذر ۱۴۰۵؛ حلبی، وزن بشکه و فروش قیر',
+	);
+}
+$abm_title_only = function ( $t ) {
+	if ( ! is_singular() ) {
+		return $t;
+	}
+	$o   = get_queried_object();
+	$map = abm_seo_title_map();
+	return ( $o && isset( $o->post_name ) && isset( $map[ $o->post_name ] ) ) ? $map[ $o->post_name ] : $t;
+};
+add_filter( 'rank_math/frontend/title', $abm_title_only, 98 );
+add_filter( 'rank_math/opengraph/facebook/og_title', $abm_title_only, 98 );
+add_filter( 'rank_math/opengraph/twitter/twitter_title', $abm_title_only, 98 );
 
 /* متن جایگزین / عنوان / کپشن فایل‌های آپلودشده — یک بار برای هر فایل */
 add_action( 'admin_init', function () {
@@ -979,17 +1078,17 @@ function abm_seo_create_gallery_page() {
 		array(
 			'post_type'    => 'page',
 			'post_status'  => 'draft',
-			'post_title'   => 'گالری پروژه‌های آسفالت، ایزوگام و قیرگونی',
+			'post_title'   => 'نمونه‌کار و قیمت آسفالت، ایزوگام و قیرگونی در تهران',
 			'post_name'    => 'project-gallery',
-			'post_content' => "<p>تصاویر واقعی پروژه‌های اکیپ آسفالت با ما در تهران و اطراف: ایزوگام پشت‌بام با ضمانت ۱۰ ساله و تست آب، قیرگونی، آسفالت محوطه و کوچه. برای مشاوره و بازدید رایگان با ۰۹۱۹۱۲۹۹۵۵۹ تماس بگیرید.</p>\n[abm_gallery]",
+			'post_content' => "<p><strong>پاسخ کوتاه:</strong> آسفالت با ما پیمانکار آسفالتکاری، اجرای ایزوگام و قیرگونی و خاکبرداری در تهران و کرج است. همه‌ی عکس‌ها و ویدیوهای این صفحه از پروژه‌های واقعی اکیپ خودمان است؛ ایزوگام با تست آب و ضمانت ۱۰ ساله اجرا می‌شود و بازدید و برآورد رایگان است. تماس: ۰۹۱۹۱۲۹۹۵۵۹.</p>\n[abm_gallery]",
 		),
 		true
 	);
 	if ( is_wp_error( $id ) ) {
 		return 'خطا: ' . $id->get_error_message();
 	}
-	update_post_meta( $id, 'rank_math_title', 'گالری پروژه‌های آسفالت، ایزوگام و قیرگونی | آسفالت با ما' );
-	update_post_meta( $id, 'rank_math_description', 'عکس‌های واقعی پروژه‌های آسفالت با ما: ایزوگام پشت‌بام با ضمانت ۱۰ ساله و تست آب، قیرگونی، آسفالت محوطه و کوچه در تهران.' );
+	update_post_meta( $id, 'rank_math_title', 'نمونه‌کار و قیمت آسفالت، ایزوگام و قیرگونی | آسفالت با ما' );
+	update_post_meta( $id, 'rank_math_description', 'عکس و ویدیوی پروژه‌های واقعی آسفالت با ما: آسفالتکاری در تهران، اجرای ایزوگام فویل‌دار با ضمانت ۱۰ ساله و تست آب، نصب قیرگونی و فروش ایزوگام بام گستر. لینک قیمت‌ها.' );
 	update_post_meta( $id, 'rank_math_focus_keyword', 'نمونه کار ایزوگام' );
 	return 'صفحه‌ی گالری به‌صورت پیش‌نویس ساخته شد (شناسه ' . $id . ').';
 }
