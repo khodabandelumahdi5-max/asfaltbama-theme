@@ -2,8 +2,9 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 2.3.0
+ * Version: 2.4.0
  * Author: Asfaltbama
+ * Update URI: https://github.com/khodabandelumahdi5-max/asfaltbama-theme
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: asfaltbama-seo-fixes
@@ -1271,3 +1272,82 @@ add_action( 'admin_notices', function () {
 } );
 
 /* بعد از وارد شدن عکس‌ها، متن جایگزین و کپشن را همان لحظه هم تنظیم کن */
+
+/* -------------------------------------------------------------------------
+ * ۱۹. به‌روزرسانی خودکار از گیت‌هاب
+ * نسخه‌های جدید این افزونه در مخزن گیت‌هاب سایت منتشر می‌شوند و مثل هر افزونه‌ی دیگری
+ * در «افزونه‌ها» دکمه‌ی «به‌روزرسانی» می‌گیرند (با روشن کردن «به‌روزرسانی خودکار»، بدون دخالت شما).
+ * ---------------------------------------------------------------------- */
+function abm_seo_update_info( $force = false ) {
+	$info = $force ? false : get_site_transient( 'abm_seo_update_info' );
+	if ( false === $info ) {
+		$res  = wp_remote_get( 'https://raw.githubusercontent.com/khodabandelumahdi5-max/asfaltbama-theme/claude/asfaltbama-seo-fixes-plugin/seo/wordpress-plugin/update.json', array( 'timeout' => 10 ) );
+		$info = ( ! is_wp_error( $res ) && 200 === wp_remote_retrieve_response_code( $res ) ) ? json_decode( wp_remote_retrieve_body( $res ), true ) : array();
+		set_site_transient( 'abm_seo_update_info', $info, 3 * HOUR_IN_SECONDS );
+	}
+	return ( is_array( $info ) && ! empty( $info['version'] ) && ! empty( $info['package'] ) && 0 === strpos( $info['package'], 'https://raw.githubusercontent.com/khodabandelumahdi5-max/' ) ) ? $info : null;
+}
+function abm_seo_current_version() {
+	if ( ! function_exists( 'get_plugin_data' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
+	$d = get_plugin_data( __FILE__, false, false );
+	return isset( $d['Version'] ) ? $d['Version'] : '0';
+}
+add_filter( 'site_transient_update_plugins', function ( $t ) {
+	if ( ! is_object( $t ) ) {
+		return $t;
+	}
+	$info = abm_seo_update_info();
+	$base = plugin_basename( __FILE__ );
+	if ( $info && version_compare( $info['version'], abm_seo_current_version(), '>' ) ) {
+		$t->response[ $base ] = (object) array(
+			'slug'        => 'asfaltbama-seo-fixes',
+			'plugin'      => $base,
+			'new_version' => $info['version'],
+			'package'     => $info['package'],
+			'url'         => 'https://github.com/khodabandelumahdi5-max/asfaltbama-theme',
+		);
+	} elseif ( isset( $t->response[ $base ] ) ) {
+		unset( $t->response[ $base ] );
+	}
+	return $t;
+} );
+add_filter( 'plugins_api', function ( $res, $action, $args ) {
+	if ( 'plugin_information' !== $action || empty( $args->slug ) || 'asfaltbama-seo-fixes' !== $args->slug ) {
+		return $res;
+	}
+	$info = abm_seo_update_info();
+	if ( ! $info ) {
+		return $res;
+	}
+	return (object) array(
+		'name'          => 'Asfaltbama SEO Fixes',
+		'slug'          => 'asfaltbama-seo-fixes',
+		'version'       => $info['version'],
+		'download_link' => $info['package'],
+		'sections'      => array( 'changelog' => isset( $info['changelog'] ) ? wp_kses_post( $info['changelog'] ) : '' ),
+	);
+}, 10, 3 );
+/* در صفحه‌ی ابزار: «بررسی نسخه‌ی جدید» فوری */
+add_action( 'admin_post_abm_seo_check_update', function () {
+	if ( ! current_user_can( 'update_plugins' ) || ! check_admin_referer( 'abm_seo_check_update' ) ) {
+		wp_die( 'دسترسی ندارید.' );
+	}
+	$info = abm_seo_update_info( true );
+	delete_site_transient( 'update_plugins' );
+	$msg = $info ? ( version_compare( $info['version'], abm_seo_current_version(), '>' ) ? 'نسخه‌ی جدید ' . $info['version'] . ' آماده است؛ در «افزونه‌ها» روی «به‌روزرسانی» بزنید.' : 'افزونه به‌روز است (نسخه ' . abm_seo_current_version() . ').' ) : 'ارتباط با گیت‌هاب برقرار نشد.';
+	set_transient( 'abm_seo_gallery_msg', $msg, 60 );
+	wp_safe_redirect( admin_url( 'tools.php?page=asfaltbama-seo' ) );
+	exit;
+} );
+add_action( 'admin_notices', function () {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || 'tools_page_asfaltbama-seo' !== $screen->id ) {
+		return;
+	}
+	echo '<div class="notice notice-info"><p><strong>گیت‌هاب:</strong> نسخه‌ی فعلی ' . esc_html( abm_seo_current_version() ) . ' ';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">';
+	wp_nonce_field( 'abm_seo_check_update' );
+	echo '<input type="hidden" name="action" value="abm_seo_check_update"><button class="button">بررسی نسخه‌ی جدید</button></form></p></div>';
+} );
