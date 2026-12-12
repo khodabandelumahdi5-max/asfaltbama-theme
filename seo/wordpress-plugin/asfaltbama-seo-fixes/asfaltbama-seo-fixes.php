@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 2.1.1
+ * Version: 2.2.0
  * Author: Asfaltbama
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -1118,4 +1118,80 @@ add_action( 'admin_notices', function () {
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">';
 	wp_nonce_field( 'abm_seo_gallery' );
 	echo '<input type="hidden" name="action" value="abm_seo_gallery"><button class="button">ساخت صفحه‌ی گالری پروژه‌ها (پیش‌نویس)</button></form></p></div>';
+} );
+
+/* -------------------------------------------------------------------------
+ * ۱۷. IndexNow — معرفی فوری صفحات به Bing، Yandex و Seznam (موتور جست‌وجوی ChatGPT و Copilot همان Bing است)
+ * فایل کلید در /bbc605f90535dae94e1db44fe8e0818b.txt سرو می‌شود؛ هر بار که نوشته یا برگه‌ای منتشر یا به‌روز شود، آدرسش ارسال می‌شود.
+ * ---------------------------------------------------------------------- */
+function abm_seo_indexnow_key() {
+	return 'bbc605f90535dae94e1db44fe8e0818b';
+}
+add_action( 'init', function () {
+	$path = isset( $_SERVER['REQUEST_URI'] ) ? strtok( wp_unslash( $_SERVER['REQUEST_URI'] ), '?' ) : '';
+	if ( '/' . abm_seo_indexnow_key() . '.txt' === $path ) {
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		echo abm_seo_indexnow_key();
+		exit;
+	}
+} );
+function abm_seo_indexnow_send( $urls ) {
+	$urls = array_values( array_unique( array_filter( $urls ) ) );
+	if ( ! $urls ) {
+		return 'هیچ آدرسی برای ارسال نبود.';
+	}
+	$host = wp_parse_url( home_url(), PHP_URL_HOST );
+	$res  = wp_remote_post(
+		'https://api.indexnow.org/indexnow',
+		array(
+			'timeout'  => 15,
+			'blocking' => true,
+			'headers'  => array( 'Content-Type' => 'application/json; charset=utf-8' ),
+			'body'     => wp_json_encode(
+				array(
+					'host'        => $host,
+					'key'         => abm_seo_indexnow_key(),
+					'keyLocation' => home_url( '/' . abm_seo_indexnow_key() . '.txt' ),
+					'urlList'     => array_slice( $urls, 0, 10000 ),
+				)
+			),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return 'خطا در ارسال: ' . $res->get_error_message();
+	}
+	return 'IndexNow: ' . count( $urls ) . ' آدرس ارسال شد (کد پاسخ ' . wp_remote_retrieve_response_code( $res ) . '؛ ۲۰۰ یا ۲۰۲ یعنی پذیرفته شد).';
+}
+add_action( 'transition_post_status', function ( $new, $old, $post ) {
+	if ( 'publish' !== $new || ! in_array( $post->post_type, array( 'post', 'page' ), true ) || wp_is_post_revision( $post ) ) {
+		return;
+	}
+	$url = get_permalink( $post );
+	if ( $url && ! get_transient( 'abm_inx_' . md5( $url ) ) ) {
+		set_transient( 'abm_inx_' . md5( $url ), 1, 10 * MINUTE_IN_SECONDS );
+		abm_seo_indexnow_send( array( $url ) );
+	}
+}, 10, 3 );
+add_action( 'admin_post_abm_seo_indexnow_all', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'abm_seo_indexnow_all' ) ) {
+		wp_die( 'دسترسی ندارید.' );
+	}
+	$ids  = get_posts( array( 'post_type' => array( 'post', 'page' ), 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids' ) );
+	$urls = array( home_url( '/' ) );
+	foreach ( $ids as $id ) {
+		$urls[] = get_permalink( $id );
+	}
+	set_transient( 'abm_seo_gallery_msg', abm_seo_indexnow_send( $urls ), 60 );
+	wp_safe_redirect( admin_url( 'tools.php?page=asfaltbama-seo' ) );
+	exit;
+} );
+add_action( 'admin_notices', function () {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || 'tools_page_asfaltbama-seo' !== $screen->id ) {
+		return;
+	}
+	echo '<div class="notice notice-info"><p><strong>Bing / ChatGPT (IndexNow):</strong> ';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">';
+	wp_nonce_field( 'abm_seo_indexnow_all' );
+	echo '<input type="hidden" name="action" value="abm_seo_indexnow_all"><button class="button button-primary">ارسال همه‌ی صفحات منتشرشده به Bing</button></form></p></div>';
 } );
