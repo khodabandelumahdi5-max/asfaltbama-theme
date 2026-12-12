@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Author: Asfaltbama
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -852,6 +852,7 @@ function abm_seo_images() {
 		'asfalt-garm-jadid-mohavate-maghaze-asfaltbama.webp' => array( 'post' => 'asphalt-price-per-cm', 'title' => 'آسفالت گرم جدید محوطه‌ی جلوی مغازه', 'alt' => 'آسفالت گرم تازه‌اجراشده در محوطه‌ی جلوی مغازه با درز اتصال صاف به آسفالت قدیم – آسفالت با ما', 'caption' => 'اتصال آسفالت جدید به قدیم با برش لبه و قیرپاشی؛ درز صاف و بدون پله.' ),
 		'asfalt-koocheh-va-vorodi-parking-tehran-asfaltbama.webp' => array( 'post' => 'asphalt-price-per-cm', 'title' => 'آسفالت کوچه و ورودی پارکینگ در تهران', 'alt' => 'آسفالت کردن کوچه و ورودی پارکینگ ساختمان در تهران – آسفالت با ما', 'caption' => 'آسفالت کوچه و ورودی پارکینگ؛ دور دریچه و درخت با دست پرداخت شده است.' ),
 		'izogam-sagf-anbar-va-kargah-asfaltbama.webp' => array( 'post' => 'isogam-installation-steps', 'title' => 'ایزوگام سقف انبار و کارگاه', 'alt' => 'ایزوگام فویل‌دار سقف انبار و کارگاه با برگشت روی دیوار – آسفالت با ما', 'caption' => 'ایزوگام سقف انبار؛ ردیف‌ها عمود بر شیب و برگشت کامل روی دیوار کناری.' ),
+		'takhlie-asfalt-garm-kamion-komperesi-asfaltbama.webp' => array( 'post' => 'asphalt-price-per-ton', 'title' => 'تخلیه‌ی آسفالت گرم از کامیون کمپرسی', 'alt' => 'تخلیه‌ی آسفالت گرم از کامیون کمپرسی در محل پروژه برای پخش و غلتک‌زنی – آسفالت با ما', 'caption' => 'آسفالت گرم با کامیون کمپرسی به محل پروژه می‌رسد و بلافاصله پخش و غلتک‌زنی می‌شود؛ قیمت آسفالت تُنی شامل حمل تا محل است یا جدا حساب می‌شود، قبل از قرارداد بپرسید.' ),
 		'ghaltak-zani-asfalt-garm-asfaltbama.webp' => array( 'post' => 'asphalt-price-per-ton', 'title' => 'غلتک‌زنی آسفالت گرم', 'alt' => 'غلتک‌زنی آسفالت گرم تازه برای تراکم کامل لایه – آسفالت با ما', 'caption' => 'غلتک‌زنی بلافاصله بعد از پخش، تراکم و عمر آسفالت را تعیین می‌کند.' ),
 	);
 }

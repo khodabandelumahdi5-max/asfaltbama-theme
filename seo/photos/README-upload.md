@@ -27,6 +27,7 @@
 | asfalt-garm-jadid-mohavate-maghaze-asfaltbama.webp | /asphalt-price-per-cm/ | آسفالت گرم تازه‌اجراشده در محوطه‌ی جلوی مغازه با درز اتصال صاف به آسفالت قدیم – آسفالت با ما |
 | asfalt-koocheh-va-vorodi-parking-tehran-asfaltbama.webp | /asphalt-price-per-cm/ | آسفالت کردن کوچه و ورودی پارکینگ ساختمان در تهران – آسفالت با ما |
 | izogam-sagf-anbar-va-kargah-asfaltbama.webp | /isogam-installation-steps/ | ایزوگام فویل‌دار سقف انبار و کارگاه با برگشت روی دیوار – آسفالت با ما |
+| takhlie-asfalt-garm-kamion-komperesi-asfaltbama.webp | /asphalt-price-per-ton/ | تخلیه‌ی آسفالت گرم از کامیون کمپرسی در محل پروژه – آسفالت با ما |
 | ghaltak-zani-asfalt-garm-asfaltbama.webp | /asphalt-price-per-ton/ | غلتک‌زنی آسفالت گرم تازه برای تراکم کامل لایه – آسفالت با ما |
 
 ## ویدیو
