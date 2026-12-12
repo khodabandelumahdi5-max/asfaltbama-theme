@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 2.1.0
+ * Version: 2.1.1
  * Author: Asfaltbama
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -660,7 +660,7 @@ function abm_seo_videos() {
 		'jodasazi-milgerd-zayeat-ahan-takhrib-asfaltbama.mp4' => array( 'جداسازی میلگرد و ضایعات آهن در تخریب محوطه‌ی برج میلاد', 'اکیپ آسفالت با ما در پروژه‌ی تخریب محوطه‌ی برج میلاد تهران، میلگردها و آهن‌آلات را از نخاله‌ی بتنی جدا می‌کند تا ضایعات آهن تفکیک‌شده با باسکول توزین و خریداری شود؛ بیل مکانیکی هیوندای 220LC-9S.', 'PT27S' ),
 		'takhrib-bargiri-nakhale-bil-mechaniki-asfaltbama.mp4' => array( 'بارگیری ضایعات آهن و نخاله با بیل مکانیکی در محوطه‌ی برج میلاد', 'بارگیری میلگرد و آهن‌آلات تخریب با بیل مکانیکی هیوندای در کامیون کمپرسی برای توزین و خرید ضایعات و حمل نخاله به محل تخلیه‌ی مجاز؛ پروژه‌ی تخریب محوطه‌ی برج میلاد تهران توسط آسفالت با ما.', 'PT1M20S' ),
 		'nakhale-takhrib-mohavate-tehran-asfaltbama.mp4' => array( 'تخریب کف‌سازی محوطه‌ی برج میلاد تهران', 'نخاله‌ی بتنی حاصل از تخریب کف‌سازی محوطه‌ی برج میلاد تهران توسط اکیپ آسفالت با ما، پیش از جداسازی آهن‌آلات و حمل نخاله.', 'PT17S' ),
-		'ejraye-izogam-va-rang-sakoo-amphitheater-asfaltbama.mp4' => array( 'اجرای ایزوگام و رنگ‌آمیزی سکوهای آمفی‌تئاتر روباز', 'اکیپ آسفالت با ما سکوهای پله‌ای آمفی‌تئاتر روباز را ایزوگام و سپس رنگ‌آمیزی می‌کند تا عایق در برابر آفتاب و آب محافظت شود؛ درزها با قیر بسته شده‌اند.', 'PT1M54S' ),
+		'izogam-va-rang-saghf-shirvani-sherkat-asfaltbama.mp4' => array( 'ایزوگام و رنگ‌آمیزی سقف شیروانی شرکت', 'اکیپ آسفالت با ما سقف شیروانی ساختمان یک شرکت را ایزوگام کرده و سپس با رنگ زرد مخصوص روی ایزوگام رنگ‌آمیزی می‌کند تا ایزوگام در برابر آفتاب و آب محافظت شود و عمر عایق بیشتر شود؛ درزها با قیر بسته شده‌اند.', 'PT1M54S' ),
 		'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' => array( 'درزگیری ترک آسفالت بزرگراه با ماستیک گرم', 'اجرای درزگیری ترک‌های آسفالت بزرگراه با دستگاه ماستیک گرم (قیر پلیمری) توسط اکیپ آسفالت با ما: تمیزکاری ترک با دمنده و تزریق ماستیک گرم.', 'PT26S' ),
 	);
 }
@@ -678,8 +678,8 @@ function abm_seo_video_map() {
 		'crack-sealing-cost'           => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
 		'asphalt-crack-sealing-guide'  => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
 		'darzgiri-asphalt-bozorgrah-mastic-garm' => array( 'darzgiri-asfalt-mastic-garm-asfaltbama.mp4' ),
-		'isogam-installation-steps'    => array( 'ejraye-izogam-va-rang-sakoo-amphitheater-asfaltbama.mp4' ),
-		'isogam-price-guide'           => array( 'ejraye-izogam-va-rang-sakoo-amphitheater-asfaltbama.mp4' ),
+		'isogam-installation-steps'    => array( 'izogam-va-rang-saghf-shirvani-sherkat-asfaltbama.mp4' ),
+		'isogam-price-guide'           => array( 'izogam-va-rang-saghf-shirvani-sherkat-asfaltbama.mp4' ),
 	);
 }
 
