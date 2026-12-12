@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Asfaltbama SEO Fixes
  * Description: رفع ایرادهای سئو و فنی سایت آسفالت با ما: صفحه‌ی تماس سیاه، لینک‌سازی داخلی شاخه‌ای، لینک‌های اشتباه، ریدایرکت ۴۰۴ها، عنوان و توضیحات صفحات خدمت، هدرهای امنیتی. با غیرفعال کردن افزونه همه‌چیز به حالت قبل برمی‌گردد.
- * Version: 1.8.0
+ * Version: 1.9.0
  * Author: Asfaltbama
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -771,4 +771,55 @@ add_action( 'admin_init', function () {
 		}
 	}
 	update_option( 'abm_seo_milad_applied', 1, false );
+} );
+
+/* -------------------------------------------------------------------------
+ * ۱۵. عیب‌یابی اتصال API (رمز برنامه): دلیل دقیق رد شدن ورود را ثبت می‌کند.
+ * فقط نام کاربری و کد خطا ثبت می‌شود؛ رمز هرگز ذخیره یا نمایش داده نمی‌شود.
+ * ---------------------------------------------------------------------- */
+function abm_seo_auth_snapshot() {
+	$hdr = isset( $_SERVER['HTTP_AUTHORIZATION'] ) || isset( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] );
+	return array(
+		'time'          => current_time( 'mysql' ),
+		'header'        => $hdr ? 'yes' : 'no',
+		'php_auth_user' => isset( $_SERVER['PHP_AUTH_USER'] ) ? sanitize_user( wp_unslash( $_SERVER['PHP_AUTH_USER'] ) ) : '',
+		'scheme'        => $hdr ? strtok( (string) ( $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ), ' ' ) : '',
+		'is_ssl'        => is_ssl() ? 'yes' : 'no',
+		'ap_available'  => ( function_exists( 'wp_is_application_passwords_available' ) && wp_is_application_passwords_available() ) ? 'yes' : 'no',
+	);
+}
+add_action( 'application_password_failed', function ( $error ) {
+	$s           = abm_seo_auth_snapshot();
+	$s['result'] = 'failed: ' . ( is_wp_error( $error ) ? $error->get_error_code() . ' — ' . wp_strip_all_tags( $error->get_error_message() ) : 'unknown' );
+	update_option( 'abm_seo_auth_last', $s, false );
+} );
+add_action( 'application_password_did_authenticate', function ( $user ) {
+	$s           = abm_seo_auth_snapshot();
+	$s['result'] = 'success: user #' . ( $user ? $user->ID : '?' );
+	update_option( 'abm_seo_auth_last', $s, false );
+} );
+add_filter( 'rest_authentication_errors', function ( $result ) {
+	if ( ! get_current_user_id() && ( isset( $_SERVER['HTTP_AUTHORIZATION'] ) || isset( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) || isset( $_SERVER['PHP_AUTH_USER'] ) ) ) {
+		$last = get_option( 'abm_seo_auth_last' );
+		if ( ! is_array( $last ) || strtotime( $last['time'] ) < time() - 5 ) {
+			$s           = abm_seo_auth_snapshot();
+			$s['result'] = 'not attempted: header reached WordPress but no application-password check ran';
+			update_option( 'abm_seo_auth_last', $s, false );
+		}
+	}
+	return $result;
+}, 1 );
+add_action( 'admin_notices', function () {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || 'tools_page_asfaltbama-seo' !== $screen->id ) {
+		return;
+	}
+	$s = get_option( 'abm_seo_auth_last' );
+	echo '<div class="notice notice-info"><p><strong>عیب‌یابی اتصال API:</strong> ';
+	if ( ! is_array( $s ) ) {
+		echo 'هنوز درخواستی ثبت نشده.';
+	} else {
+		echo esc_html( sprintf( 'زمان: %s | هدر ورود رسید: %s | نوع: %s | نام کاربری دریافت‌شده: %s | HTTPS: %s | رمز برنامه فعال: %s | نتیجه: %s', $s['time'], $s['header'], $s['scheme'], $s['php_auth_user'], $s['is_ssl'], $s['ap_available'], $s['result'] ) );
+	}
+	echo '</p></div>';
 } );
